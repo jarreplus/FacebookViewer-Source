@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -NonInteractive -File .codex/finish.ps1",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

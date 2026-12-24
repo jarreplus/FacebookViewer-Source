@@ -1,0 +1,9 @@
+/target/
+/Portable/
+ViewerData/
+/.env
+/.env.*
+/browser-profile/
+/sessions/
+/credentials/
+/diagnostic.log

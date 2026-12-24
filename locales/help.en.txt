@@ -1,0 +1,50 @@
+Facebook Viewer keyboard help
+Up and Down read by line. Ctrl+Home and Ctrl+End jump to the start and end.
+Esc closes help. You can also Tab to Close and press Enter.
+
+1. Navigation
+Tab switches between menu and list. Use arrows for Home, My timeline and Notifications.
+Home and End select the first and last loaded items. Press Down once at the end for more.
+Facebook loads in batches. Release Down while waiting. The first new item is selected unless you moved.
+F2 toggles full text and 90-character previews. F4 reports status. F5 refreshes.
+Enter opens a read-only post. Shift+arrows select, Ctrl+A selects all, Ctrl+C copies. Esc returns.
+
+2. Notifications and web pages
+Enter opens the post, comment or reply. Other targets open in Facebook on the web.
+O opens the selected item online. F6 opens the web view or the notifications page.
+F4 reports loaded and unread counts. F5 reloads. Opening an item can mark it read.
+Alt+F4 closes a web window. In the main window it exits the app.
+
+3. Comments and reactions
+C opens comments. Enter reads a comment. Right expands replies. Left returns to the parent or collapses replies.
+Ctrl+F searches loaded comments. F3 next, Shift+F3 previous. Ctrl+S sorts.
+R selects a reaction to the post or comment. Enter applies it on Facebook. Esc cancels.
+Shift+R lists people who reacted. Shift+Tab changes category. Enter opens a timeline.
+
+4. Writing, editing and deleting
+N writes a new comment. B replies to the selected comment. Enter inserts a line break.
+Ctrl+Enter posts a comment or reply immediately. F2 edits your own comment. Ctrl+Enter saves the edit.
+Tab from the editor reaches Generate AI reply. With consent, the post or comment is sent to ChatGPT and may remain in chat history.
+The AI draft replaces existing text. Review it before posting. Esc cannot recall text already sent.
+Ctrl+N creates a text post on your own timeline from Home, or on the open personal timeline where permitted.
+Tab to audience and Post. Verify destination and audience before confirming. Ctrl+Enter does not send a post.
+If offered, F5 reopens the editor with your draft. If delivery is uncertain, check Facebook before retrying.
+Delete asks to remove your post, comment or reply. Related replies may be lost.
+
+5. Search, favorites and filters
+Q opens search. Enter searches people first. Tab to Friends list, Search, Search pages or Search groups.
+Enter on a result opens the timeline. Esc returns. P or F7 opens an author’s timeline.
+W adds an author. On the Home menu it saves Home. E opens favorites. Delete asks to remove a favorite.
+Press / on a personal timeline to filter by date. Select year, month and day to read back from that date.
+
+6. Articles and saved text
+Period reads the first available article. L lists links. Enter opens the selected link in your browser.
+D in links reads without saving. D on a timeline opens your profile folder in Documents, Facebook Viewer, Scrap.
+A appends to Scrap.txt. S creates a new text file. Use them on posts, comments or articles.
+
+7. Settings
+F3 from the main list opens settings. Tab moves, Space toggles, Esc closes.
+Sounds and spoken announcements are independent. Auto-save A and S save loaded posts by profile.
+Choose Language after Clear cache. Windows default follows Windows display language. Restart to apply.
+Clearing cache keeps you logged in. To sign out, choose Log out of Facebook and confirm.
+Never share ViewerData, saved posts or diagnostic logs. Distribute only the original ZIP.

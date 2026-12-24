@@ -1,0 +1,14 @@
+Facebook Viewer for Windows x64
+An unofficial keyboard and screen reader client. Microsoft Edge WebView2 Runtime is required.
+Extract the whole ZIP to a writable folder. Keep both DLLs and the sounds folder beside facebook-viewer.exe.
+Run facebook-viewer.exe. Sign in on Facebook and close the web window when done.
+Use the arrow keys to browse. Enter opens a post and Esc returns to the list. Press F1 for keyboard help.
+
+Language in version 1.0.0
+From the timeline press F3, then Tab past Clear cache. Select a language with the arrow keys. Restart the viewer.
+Windows default follows your Windows display language at startup. Options are Korean, English, Simplified Chinese and Japanese. Other languages fall back to English.
+This setting applies to the viewer and F1 help. Facebook pages and posts keep their own language.
+
+Privacy
+Keep ViewerData private. It contains login sessions and settings. Never share your working folder or diagnostic.log.
+AI drafts send the source post or comment to ChatGPT. Review drafts before sending.
