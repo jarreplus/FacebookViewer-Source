@@ -109,6 +109,17 @@ impl ContentList {
     pub unsafe fn select(self, index: usize) {
         self.call(3, index, None);
     }
+    pub unsafe fn select_and_notify(self, index: usize) {
+        self.select(index);
+        if !self.managed() && self.index() == index {
+            windows_sys::Win32::UI::Accessibility::NotifyWinEvent(
+                EVENT_OBJECT_SELECTION,
+                self.hwnd,
+                OBJID_CLIENT,
+                index as i32 + 1,
+            );
+        }
+    }
     pub unsafe fn top(self) -> usize {
         self.call(4, 0, None).max(0) as usize
     }
