@@ -193,12 +193,13 @@ impl Web {
         more: bool,
     ) -> windows::core::Result<mpsc::Receiver<Option<crate::search::Results>>> {
         let script = format!(
-            "({})({}, {}, {}, {})",
+            "({})({}, {}, {}, {}, {})",
             crate::i18n::script(include_str!("people.js")),
             serde_json::json!(query),
             more,
             include_str!("profile_url.js"),
-            serde_json::json!(kind)
+            serde_json::json!(kind),
+            FACEBOOK
         );
         self.read_page(script)
     }
