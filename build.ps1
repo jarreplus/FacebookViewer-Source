@@ -41,7 +41,7 @@ try {
         $files["docs/$lang/01 Start.txt"] = "locales\start.$lang.txt"
         $files["docs/$lang/02 Keyboard help.txt"] = "locales\help.$lang.txt"
     }
-    foreach ($name in 'loading.wav','loaded.wav','scrap-a.wav','scrap-s.wav','favorite.wav','interaction.wav','post.wav','login-open.wav','login-success.wav','logout.wav','exit.wav') {
+    foreach ($name in 'loading.wav','loaded.wav','scrap-a.wav','scrap-s.wav','favorite.wav','back.wav','interaction.wav','post.wav','login-open.wav','login-success.wav','logout.wav','exit.wav') {
         Copy-Item -LiteralPath (Join-Path 'sounds' $name) -Destination $sounds -Force
         $files["sounds/$name"] = Join-Path $sounds $name
     }

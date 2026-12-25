@@ -313,6 +313,9 @@ impl App {
         SetForegroundWindow(self.ui.main);
         if button == cancel {
             self.ui.restore(d.previous);
+            if msg.message == WM_KEYDOWN && msg.wParam as u16 == VK_ESCAPE {
+                self.play_back();
+            }
             return true;
         }
         let filter = if button == reset {

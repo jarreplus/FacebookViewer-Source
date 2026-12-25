@@ -119,6 +119,18 @@ impl App {
                 if GetKeyState(VK_MENU as i32) < 0 {
                     return false;
                 }
+                // Reuse Escape's navigation and repeat guard only in reading views.
+                // A read-only draft preserved after an account change must stay open.
+                let k = if k == VK_BACK
+                    && !ctrl
+                    && GetKeyState(VK_SHIFT as i32) >= 0
+                    && s.entry == VK_C
+                    && matches!(s.view, View::List | View::Detail)
+                {
+                    VK_ESCAPE
+                } else {
+                    k
+                };
                 if k == VK_F4 {
                     alert(d.window, &text(d.status));
                     return true;
@@ -219,9 +231,18 @@ impl App {
             _ => return false,
         };
         if key == VK_ESCAPE {
-            if s.back(&self.ui) {
+            let previous = s.view;
+            let close = s.back(&self.ui);
+            let navigated = close || previous != s.view;
+            if close {
                 let s = self.discussion.take().unwrap();
                 self.end_discussion(s);
+            }
+            if navigated
+                && msg.message == WM_KEYDOWN
+                && matches!(msg.wParam as u16, VK_ESCAPE | VK_BACK)
+            {
+                self.play_back();
             }
             return true;
         }

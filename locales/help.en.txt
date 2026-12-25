@@ -7,7 +7,10 @@ Tab switches between menu and list. Use arrows for Home, My timeline and Notific
 Home and End select the first and last loaded items. Press Down once at the end for more.
 Facebook loads in batches. Release Down while waiting. The first new item is selected unless you moved.
 F2 toggles full text and 90-character previews. F4 reports status. F5 refreshes.
-Enter opens a read-only post. Shift+arrows select, Ctrl+A selects all, Ctrl+C copies. Esc returns.
+Enter opens a read-only post. Shift+arrows select, Ctrl+A selects all, Ctrl+C copies. Backspace or Esc returns.
+A short sound plays when you go back with Backspace or Esc. To turn off sounds, press F3 and uncheck Sounds.
+Backspace returns from an author’s timeline to the previous screen and from My timeline to Home. It does nothing on the Home list.
+Backspace closes the links list and returns to the post or comment. From an article opened with D it returns to links. From an article opened with the period key it returns to the post.
 
 2. Notifications and web pages
 Enter opens the post, comment or reply. Other targets open in Facebook on the web.
@@ -16,6 +19,7 @@ F4 reports loaded and unread counts. F5 reloads. Opening an item can mark it rea
 Alt+F4 closes a web window. In the main window it exits the app.
 
 3. Comments and reactions
+Press Backspace or Esc to go back one step from a post, the comments list, or an open comment or reply. In text and search fields, Backspace deletes text.
 C opens comments. Enter reads a comment. Right expands replies. Left returns to the parent or collapses replies.
 Ctrl+F searches loaded comments. F3 next, Shift+F3 previous. Ctrl+S sorts.
 R selects a reaction to the post or comment. Enter applies it on Facebook. Esc cancels.
@@ -44,6 +48,7 @@ A appends to Scrap.txt. S creates a new text file. Use them on posts, comments o
 
 7. Settings
 F3 from the main list opens settings. Tab moves, Space toggles, Esc closes.
+Press Space to toggle a checkbox. Enter closes settings from a checkbox or the language selector. On Clear cache and Log out, Enter activates the button.
 Sounds and spoken announcements are independent. Auto-save A and S save loaded posts by profile.
 Choose Language after Clear cache. Windows default follows Windows display language. Restart to apply.
 Clearing cache keeps you logged in. To sign out, choose Log out of Facebook and confirm.

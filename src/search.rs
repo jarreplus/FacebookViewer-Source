@@ -401,7 +401,10 @@ impl App {
             return true;
         }
         match k {
-            VK_ESCAPE => self.clear_search(),
+            VK_ESCAPE => {
+                self.clear_search();
+                self.play_back();
+            }
             VK_TAB => {
                 crate::ui::tab(self.ui.search, focus);
             }

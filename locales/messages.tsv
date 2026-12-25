@@ -130,7 +130,7 @@ saved_to_a_new_file	새 파일에 스크랩했습니다.	Saved to a new file.	�
 added_to_scrap_txt	Scrap.txt에 추가했습니다.	Added to Scrap.txt.	已添加到 Scrap.txt。	Scrap.txtに追記しました。
 cannot_save_comment_check_profile_and_documents	댓글을 저장하지 못했습니다. 내 프로필과 문서 폴더를 확인하세요.	Cannot save comment. Check profile and Documents.	无法保存评论。请检查个人主页和文档文件夹。	保存できません。プロフィールとドキュメントを確認してください。
 full_comment	댓글 전문	Full comment	评论全文	コメント全文
-ctrl_a_select_all_ctrl_c_copy	Ctrl+A 전체 선택, Ctrl+C 복사, Esc 댓글 목록	Ctrl+A select all, Ctrl+C copy, Esc comments	Ctrl+A 全选，Ctrl+C 复制，Esc 返回评论	Ctrl+A 全選択、Ctrl+C コピー、Esc コメント一覧
+ctrl_a_select_all_ctrl_c_copy	Ctrl+A 전체 선택, Ctrl+C 복사, Backspace/Esc 댓글 목록	Ctrl+A select all, Ctrl+C copy, Backspace/Esc comments	Ctrl+A 全选，Ctrl+C 复制，Backspace/Esc 返回评论	Ctrl+A 全選択、Ctrl+C コピー、Backspace/Esc コメント一覧
 loading_more_comments	댓글을 더 불러오는 중입니다.	Loading more comments…	正在加载更多评论…	コメントを追加読み込み中…
 cannot_reply	답글을 작성할 수 없습니다.	Cannot reply.	无法回复。	返信できません。
 expanded_replies	답글 @0개를 펼쳤습니다.	Expanded @0 replies.	已展开 @0 条回复。	返信@0件を展開しました。
@@ -250,7 +250,7 @@ facebook_post_alt_f4_to_return	Facebook 게시물 원문 — Alt+F4를 누르면
 preview_up_to_90_characters	미리보기 읽기. 본문 최대 90자.	Preview, up to 90 characters.	预览，最多 90 个字符。	プレビュー、最大90文字。
 full_text	전문 읽기.	Full text.	全文阅读。	全文表示。
 cannot_save_settings	@0 설정 저장 실패.	@0 Cannot save settings.	@0 无法保存设置。	@0 設定を保存できません。
-enter_open_s_save_a_append_d	Enter 열기    S 새 파일로 스크랩    A Scrap.txt에 추가    D 텍스트 읽기    Esc 돌아가기	Enter open, S save, A append, D read, Esc back	Enter 打开，S 保存，A 追加，D 阅读，Esc 返回	Enter 開く、S 保存、A 追記、D 読む、Esc 戻る
+enter_open_s_save_a_append_d	Enter 열기    S 새 파일로 스크랩    A Scrap.txt에 추가    D 텍스트 읽기    Backspace/Esc 돌아가기	Enter open, S save, A append, D read, Backspace/Esc back	Enter 打开，S 保存，A 追加，D 阅读，Backspace/Esc 返回	Enter 開く、S 保存、A 追記、D 読む、Backspace/Esc 戻る
 post_links	게시물 링크	Post links	帖子链接	投稿のリンク
 open	열기	Open	打开	開く
 save_s	스크랩 (S)	Save (S)	保存 (S)	保存 (S)
@@ -260,11 +260,11 @@ no_available_links_in_this_post	이 게시물에는 열 수 있는 웹 링크가
 comment_links	댓글 링크	Comment links	评论链接	コメントのリンク
 loading_canceled	가져오기를 취소했습니다.	Loading canceled.	已取消加载。	読み込みを中止しました。
 cannot_open_link_in_default_browser	기본 웹 브라우저에서 링크를 열지 못했습니다.	Cannot open link in default browser.	无法用默认浏览器打开。	既定のブラウザーで開けません。
-loading_article_esc_cancels	링크에서 본문을 가져오는 중입니다. Esc로 취소합니다.	Loading article. Esc cancels.	正在加载文章。Esc 取消。	記事を読み込み中。Escで中止。
+loading_article_esc_cancels	링크에서 본문을 가져오는 중입니다. Backspace/Esc로 취소합니다.	Loading article. Backspace/Esc cancels.	正在加载文章。Backspace/Esc 取消。	記事を読み込み中。Backspace/Escで中止。
 cannot_read_text_enter_opens_browser	본문을 가져오지 못했습니다. Enter로 기본 브라우저에서 열어 보세요.	Cannot read text. Enter opens browser.	无法读取正文。按 Enter 用浏览器打开。	本文を取得できません。Enterでブラウザーを開きます。
-label_ctrl_a_select_all_ctrl_c_copy	Ctrl+A 전체 선택    Ctrl+C 복사    S 새 파일    A 이어 쓰기    Esc 링크 목록	Ctrl+A select all, Ctrl+C copy, S save, A append, Esc back	Ctrl+A 全选，Ctrl+C 复制，S 保存，A 追加，Esc 返回	Ctrl+A 全選択、Ctrl+C コピー、S 保存、A 追記、Esc 戻る
-saved_to_a_new_file_esc_returns	새 파일에 스크랩했습니다. Esc로 링크 목록으로 돌아갑니다.	Saved to a new file. Esc returns safely.	已保存到新文件。Esc 返回。	新規保存しました。Escで戻ります。
-added_to_scrap_txt_esc_to_return	Scrap.txt에 추가했습니다. Esc로 링크 목록으로 돌아갑니다.	Added to Scrap.txt. Esc to return.	已追加到 Scrap.txt。Esc 返回。	Scrap.txtに追記しました。Escで戻ります。
+label_ctrl_a_select_all_ctrl_c_copy	Ctrl+A 전체 선택    Ctrl+C 복사    S 새 파일    A 이어 쓰기    Backspace/Esc 링크 목록	Ctrl+A select all, Ctrl+C copy, S save, A append, Backspace/Esc back	Ctrl+A 全选，Ctrl+C 复制，S 保存，A 追加，Backspace/Esc 返回	Ctrl+A 全選択、Ctrl+C コピー、S 保存、A 追記、Backspace/Esc 戻る
+saved_to_a_new_file_esc_returns	새 파일에 스크랩했습니다. Backspace/Esc로 링크 목록으로 돌아갑니다.	Saved to a new file. Backspace/Esc returns safely.	已保存到新文件。Backspace/Esc 返回。	新規保存しました。Backspace/Escで戻ります。
+added_to_scrap_txt_esc_to_return	Scrap.txt에 추가했습니다. Backspace/Esc로 링크 목록으로 돌아갑니다.	Added to Scrap.txt. Backspace/Esc to return.	已追加到 Scrap.txt。Backspace/Esc 返回。	Scrap.txtに追記しました。Backspace/Escで戻ります。
 save_failed_check_profile_and_documents	스크랩 저장에 실패했습니다. 내 프로필과 문서 폴더를 확인하세요.	Save failed. Check profile and Documents.	保存失败。请检查个人主页和文档文件夹。	保存失敗。プロフィールとドキュメントを確認してください。
 posts	게시물 목록	Posts	帖子列表	投稿一覧
 label_links	링크 목록	Links	链接列表	リンク一覧
@@ -429,7 +429,7 @@ cannot_open_folder_in_explorer	탐색기에서 스크랩 폴더를 열지 못했
 no_favorites_press_w_on_a_post	즐겨찾기가 비어 있습니다. 목록에서 W로 등록하세요.	No favorites. Press W on a post to add.	暂无收藏。在帖子上按 W 添加。	お気に入りなし。投稿でWを押して登録。
 label_favorites	즐겨찾기 @0개	@0 favorites	@0 项收藏	お気に入り@0件
 esc_close	@0    Esc 닫기	@0    Esc close	@0    Esc 关闭	@0    Esc 閉じる
-shift_arrows_select_ctrl_c_copy_esc	Shift+방향키 선택    Ctrl+C 복사    Esc 목록으로    R 공감    Shift+R 공감한 사람    C 댓글    N 작성    L 링크 목록    O 원문 열기    F6 웹 화면    F1 도움말	Shift+Arrows select, Ctrl+C copy, Esc back, R react, Shift+R people, C comments, N write, L links, O original, F6 web, F1 help	Shift+方向键选择，Ctrl+C 复制，Esc 返回，R 回应，Shift+R 名单，C 评论，N 写评论，L 链接，O 原文，F6 网页，F1 帮助	Shift+矢印 選択、Ctrl+C コピー、Esc 戻る、R リアクション、Shift+R 一覧、C コメント、N 書く、L リンク、O 原文、F6 ウェブ、F1 ヘルプ
+shift_arrows_select_ctrl_c_copy_esc	Shift+방향키 선택    Ctrl+C 복사    Backspace/Esc 목록으로    R 공감    Shift+R 공감한 사람    C 댓글    N 작성    L 링크 목록    O 원문 열기    F6 웹 화면    F1 도움말	Shift+Arrows select, Ctrl+C copy, Backspace/Esc back, R react, Shift+R people, C comments, N write, L links, O original, F6 web, F1 help	Shift+方向键选择，Ctrl+C 复制，Backspace/Esc 返回，R 回应，Shift+R 名单，C 评论，N 写评论，L 链接，O 原文，F6 网页，F1 帮助	Shift+矢印 選択、Ctrl+C コピー、Backspace/Esc 戻る、R リアクション、Shift+R 一覧、C コメント、N 書く、L リンク、O 原文、F6 ウェブ、F1 ヘルプ
 tab_menu_enter_open_o_web_f4	Tab 메뉴    Enter 알림 열기    O 웹으로 열기    F4 상태    F5 새로 고침    F6 알림 웹 화면    마지막 알림에서 아래 방향키로 더 읽기	Tab menu, Enter open, O web, F4 status, F5 refresh, F6 notifications page, Down at end loads more	Tab 菜单，Enter 打开，O 网页，F4 状态，F5 刷新，F6 通知页面，末项向下加载更多	Tab メニュー、Enter 開く、O ウェブ、F4 状態、F5 更新、F6 お知らせページ、末尾で下矢印 追加
 tab_close_esc_back_q_search_w	Tab 닫기    Esc 돌아가기    Q 검색    W 즐겨찾기 추가    E 즐겨찾기 목록    Enter 전문    A/S 스크랩    F5 새로 고침    F1 도움말	Tab close, Esc back, Q search, W add, E favorites, Enter read, A/S save, F5 refresh, F1 help	Tab 关闭，Esc 返回，Q 搜索，W 添加，E 收藏，Enter 阅读，A/S 保存，F5 刷新，F1 帮助	Tab 閉じる、Esc 戻る、Q 検索、W 登録、E お気に入り、Enter 本文、A/S 保存、F5 更新、F1 ヘルプ
 tab_menu_f7_p_author_q_search	Tab 메뉴    F7/P 작성자    Q 검색    W 즐겨찾기 추가    E 즐겨찾기 목록    Enter 전문    L 링크    마침표 기사 읽기    O 원문    F2 읽기 방식    F3 설정    A/S 스크랩    D 스크랩 폴더    F5 새로 고침    F6 웹 화면    마지막 글에서 아래 방향키로 더 읽기    F1 도움말	Tab menu, F7/P author, Q search, W add, E favorites, Enter read, L links, period article, O original, F2 reading mode, F3 settings, A/S save, D folder, F5 refresh, F6 web, Down at end loads more, F1 help	Tab 菜单，F7/P 作者，Q 搜索，W 添加，E 收藏，Enter 阅读，L 链接，句号 文章，O 原文，F2 阅读模式，F3 设置，A/S 保存，D 文件夹，F5 刷新，F6 网页，末项向下加载更多，F1 帮助	Tab メニュー、F7/P 投稿者、Q 検索、W 登録、E お気に入り、Enter 本文、L リンク、ピリオド 記事、O 原文、F2 読み方、F3 設定、A/S 保存、D フォルダー、F5 更新、F6 ウェブ、末尾で下矢印 追加、F1 ヘルプ

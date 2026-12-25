@@ -1,5 +1,16 @@
 use super::*;
 impl App {
+    pub(super) unsafe fn close_reading(&mut self) {
+        if self.ui.helping {
+            trace!("도움말 닫기");
+            self.ui.show_help(false);
+        } else if self.ui.detail {
+            trace!("전문 닫기");
+            self.ui.content(None);
+        } else if self.author.is_some() {
+            self.close_author();
+        }
+    }
     pub(super) unsafe fn key(&mut self, k: u16) -> bool {
         let focus = GetFocus();
         let ctrl = GetKeyState(VK_CONTROL as i32) < 0;
@@ -42,9 +53,9 @@ impl App {
             {
                 SendMessageW(focus, BM_CLICK, 0, 0);
             }
-            VK_ESCAPE if self.ui.helping => {
-                trace!("도움말 닫기");
-                self.ui.show_help(false)
+            VK_ESCAPE if reading || self.author.is_some() => {
+                self.close_reading();
+                self.play_back();
             }
             VK_A if ctrl && reading && focus == reader => {
                 SendMessageW(focus, windows_sys::Win32::UI::Controls::EM_SETSEL, 0, -1);
@@ -149,13 +160,21 @@ impl App {
                     });
                 }
             }
-            VK_ESCAPE if self.ui.detail => {
-                trace!("전문 닫기");
-                self.ui.content(None)
+            VK_BACK if plain && (self.ui.detail || self.author.is_some()) => {
+                self.close_reading();
+                self.play_back();
             }
             _ if self.ui.detail => return false,
             VK_OEM_2 | VK_DIVIDE if plain => self.open_filter(),
-            VK_ESCAPE if self.author.is_some() => self.close_author(),
+            VK_BACK if plain && focus == self.ui.list => {
+                // Home is the root. Keep its selection and focus unchanged.
+                if self.mine {
+                    SendMessageW(self.ui.menu, LB_SETCURSEL, 0, 0);
+                    self.play_back();
+                    self.choose_menu(0);
+                    SetFocus(self.ui.list);
+                }
+            }
             VK_TAB if self.author.is_some() => {
                 SetFocus(if focus == self.ui.list {
                     self.ui.close

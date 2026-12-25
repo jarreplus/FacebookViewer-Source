@@ -263,13 +263,16 @@ impl App {
                     return false;
                 }
                 if crate::ui::repeated(msg)
-                    && matches!(key, VK_RETURN | VK_ESCAPE | VK_S | VK_A | VK_D)
+                    && matches!(key, VK_RETURN | VK_ESCAPE | VK_BACK | VK_S | VK_A | VK_D)
                 {
                     return true;
                 }
                 match key {
-                    VK_ESCAPE => {
+                    VK_ESCAPE | VK_BACK
+                        if key == VK_ESCAPE || GetKeyState(VK_SHIFT as i32) >= 0 =>
+                    {
                         self.leave_links(true);
+                        self.play_back();
                         return true;
                     }
                     VK_TAB => {

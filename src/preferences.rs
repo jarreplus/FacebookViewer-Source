@@ -22,7 +22,8 @@ impl App {
         if open {
             self.ui.auto_checks(self.auto);
         }
-        self.ui.preferences(open, self.sound, self.preview);
+        self.ui
+            .preferences(open, self.sounds.enabled(), self.preview);
     }
     pub(super) unsafe fn setting(&mut self, control: isize) {
         if control == self.ui.auto_a as isize || control == self.ui.auto_s as isize {
@@ -63,7 +64,7 @@ impl App {
                     self.posts.len(),
                     self.busy,
                     self.login,
-                    self.sound,
+                    self.sounds.enabled(),
                     self.preview
                 );
             }
@@ -86,10 +87,15 @@ impl App {
         } else if control == self.ui.sound as isize {
             let on = SendMessageW(self.ui.sound, BM_GETCHECK, 0, 0) != 0;
             if settings::update(&self.settings, |s| s.sound = on).is_ok() {
-                self.sound = on;
+                self.sounds.set_enabled(on);
                 trace!("소리 설정 변경 사용={on}");
             } else {
-                SendMessageW(self.ui.sound, BM_SETCHECK, self.sound as usize, 0);
+                SendMessageW(
+                    self.ui.sound,
+                    BM_SETCHECK,
+                    self.sounds.enabled() as usize,
+                    0,
+                );
                 trace!("소리 설정 저장 실패");
                 alert(self.ui.settings, tr!(cannot_save_sound_preferences));
             }
@@ -99,10 +105,7 @@ impl App {
             self.preferences(false);
         } else if control == self.ui.logout as isize {
             trace!("로그아웃 버튼 선택");
-            if self.sound {
-                // Start immediately, even if a previous notification is playing.
-                play_file(&self.sound_dir.join("logout.wav"), SND_ASYNC);
-            }
+            self.sounds.play_now("logout.wav");
             if MessageBoxW(
                 self.ui.settings,
                 wide(tr!(log_out_of_facebook_clear_viewer_cookies)).as_ptr(),

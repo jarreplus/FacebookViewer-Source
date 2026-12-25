@@ -147,9 +147,13 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
                 }
                 WM_KEYDOWN => {
                     let k = msg.wParam as u16;
-                    if (matches!(k, VK_DELETE | VK_RETURN) && crate::ui::repeated(&msg))
-                        || app.favorite_key(k)
-                    {
+                    if matches!(k, VK_DELETE | VK_RETURN) && crate::ui::repeated(&msg) {
+                        continue;
+                    }
+                    if app.favorite_key(k) {
+                        if k == VK_ESCAPE {
+                            app.play_back();
+                        }
                         continue;
                     }
                 }
@@ -168,11 +172,19 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
             {
                 TranslateMessage(&msg);
                 DispatchMessageW(&msg);
+                if msg.wParam as u16 == VK_RETURN {
+                    // The combo posts SELECT when it accepts the highlighted language.
+                    // Close after that notification has been processed.
+                    PostMessageW(app.ui.settings, BACK, 0, 0);
+                }
                 continue;
             }
             match msg.message {
                 BACK => {
                     app.preferences(false);
+                    if msg.wParam == VK_ESCAPE as usize {
+                        app.play_back();
+                    }
                     continue;
                 }
                 DISMISS => {
@@ -181,7 +193,8 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
                 }
                 WM_KEYDOWN => match msg.wParam as u16 {
                     VK_ESCAPE => {
-                        app.preferences(false);
+                        // Let pending checkbox notifications update sound before closing.
+                        PostMessageW(app.ui.settings, BACK, VK_ESCAPE as usize, 0);
                         continue;
                     }
                     VK_TAB => {
@@ -190,7 +203,13 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
                     }
                     VK_RETURN => {
                         if !crate::ui::repeated(&msg) {
-                            SendMessageW(GetFocus(), BM_CLICK, 0, 0);
+                            // Space changes a checkbox. Enter must not toggle it again.
+                            let focus = GetFocus();
+                            if focus == app.ui.clear_cache || focus == app.ui.logout {
+                                SendMessageW(focus, BM_CLICK, 0, 0);
+                            } else {
+                                PostMessageW(app.ui.settings, BACK, 0, 0);
+                            }
                         }
                         continue;
                     }
@@ -241,7 +260,7 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
                 continue;
             }
             DISMISS if msg.hwnd == main && msg.lParam == app.ui.close as isize => {
-                app.key(VK_ESCAPE);
+                app.close_reading();
                 continue;
             }
             BACK if msg.hwnd == main => {
@@ -323,6 +342,7 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
                         && matches!(
                             msg.wParam as u16,
                             VK_R | VK_N
+                                | VK_BACK
                                 | VK_RETURN
                                 | VK_F1
                                 | VK_F3

@@ -45,9 +45,7 @@ impl App {
         match favorites.add(entry) {
             Ok(true) => {
                 trace!("즐겨찾기 등록 완료");
-                if self.sound {
-                    play_file(&self.sound_dir.join("favorite.wav"), SND_ASYNC);
-                }
+                self.sounds.play_now("favorite.wav");
                 self.ui
                     .announce(tr!(added_to_favorites), self.ui.voice_enabled);
             }

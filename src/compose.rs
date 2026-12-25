@@ -595,6 +595,9 @@ impl App {
             if GetWindowTextLengthW(d.edit) == 0 || confirm(d.window, tr!(discard_this_post)) {
                 trace!("게시물 작성 닫기");
                 self.close_compose();
+                if msg.message == WM_KEYDOWN && msg.wParam as u16 == VK_ESCAPE {
+                    self.play_back();
+                }
             }
         } else if button == d.post && s.phase == Phase::Retry {
             match s.retry(self.ui.browser, &self.settings, d) {

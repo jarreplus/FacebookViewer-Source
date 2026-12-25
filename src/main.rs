@@ -30,6 +30,7 @@ mod removal;
 mod scrap;
 mod search;
 mod settings;
+mod sound;
 mod timeline;
 mod ui;
 mod web;
@@ -45,28 +46,10 @@ use std::{
 use ui::*;
 use web::*;
 use windows::Win32::System::Com::*;
-use windows_sys::Win32::Media::Audio::{
-    PlaySoundW, SND_ASYNC, SND_FILENAME, SND_FLAGS, SND_NODEFAULT, SND_SYNC,
-};
 use windows_sys::Win32::UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*};
 
 fn web_title() -> &'static str {
     tr!(facebook_web_alt_f4_to_return)
-}
-
-fn play_file(path: &std::path::Path, mode: SND_FLAGS) {
-    use std::os::windows::ffi::OsStrExt;
-    let path: Vec<u16> = path.as_os_str().encode_wide().chain([0]).collect();
-    unsafe {
-        let played = PlaySoundW(
-            path.as_ptr(),
-            null_mut(),
-            SND_FILENAME | SND_NODEFAULT | mode,
-        );
-        if played == 0 {
-            trace!("알림음 재생 실패");
-        }
-    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -125,7 +108,6 @@ struct App {
     mine_dirty: bool,
     preview: bool,
     settings: PathBuf,
-    sound: bool,
     profile: Option<scrap::Profile>,
     auto: scrap::AutoScrap,
     history: scrap::History,
@@ -149,8 +131,7 @@ struct App {
     // Number already shown from the current load, excluding previous batches.
     published: usize,
     paused: Option<Instant>,
-    sound_dir: PathBuf,
-    sounds: std::sync::mpsc::Sender<&'static str>,
+    sounds: sound::Sounds,
     left_feed: bool,
     restoring: bool,
 }
@@ -167,9 +148,10 @@ impl App {
         }
     }
     fn play(&self, file: &'static str) {
-        if self.sound {
-            let _ = self.sounds.send(file);
-        }
+        self.sounds.play(file);
+    }
+    fn play_back(&self) {
+        self.play("back.wav");
     }
     unsafe fn timeline_blocked(&self) -> bool {
         self.removal.is_some()
@@ -245,15 +227,7 @@ unsafe fn run() -> Result<i32, Box<dyn std::error::Error>> {
     trace!("WebView2 초기화 시작");
     let web = Web::facebook(ui.browser, &settings)?;
     trace!("WebView2 초기화 완료");
-    let sound_dir = root.join("sounds");
-    let (sounds, files) = std::sync::mpsc::channel::<&'static str>();
-    let playback_dir = sound_dir.clone();
-    let playback = std::thread::spawn(move || {
-        for file in files {
-            trace!("알림음 재생 시작 파일={file}");
-            play_file(&playback_dir.join(file), SND_SYNC);
-        }
-    });
+    let sounds = sound::Sounds::new(root.join("sounds"), config.sound);
     let mut app = App {
         notices: Default::default(),
         browser_return: None,
@@ -273,7 +247,6 @@ unsafe fn run() -> Result<i32, Box<dyn std::error::Error>> {
         incoming: Vec::new(),
         published: 0,
         paused: None,
-        sound_dir,
         sounds,
         left_feed: false,
         ui,
@@ -289,7 +262,6 @@ unsafe fn run() -> Result<i32, Box<dyn std::error::Error>> {
         batch: Default::default(),
         profile: None,
         auto: config.auto_scrap,
-        sound: config.sound,
         pending: None,
         retry: Default::default(),
         response: None,
@@ -305,19 +277,18 @@ unsafe fn run() -> Result<i32, Box<dyn std::error::Error>> {
         attempts: 0,
         restoring: false,
     };
-    trace!("앱 준비 완료 소리={} 미리보기={}", app.sound, app.preview);
+    trace!(
+        "앱 준비 완료 소리={} 미리보기={}",
+        app.sounds.enabled(),
+        app.preview
+    );
 
     app.begin(false);
     SetTimer(app.ui.main, 1, 200, None);
     if !events::dispatch(&mut app) {
         return Ok(1);
     }
-    let exit_sound = app.sound;
-    drop(app);
-    if exit_sound {
-        let _ = playback.join();
-        play_file(&root.join("sounds/exit.wav"), SND_SYNC);
-    }
+    app.sounds.finish();
     Ok(0)
 }
 fn main() {
