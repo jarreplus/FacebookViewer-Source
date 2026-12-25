@@ -31,14 +31,14 @@ impl App {
         self.next_index = None;
     }
     pub(super) unsafe fn down(&mut self, repeat: bool) -> bool {
+        if self.ui.notifications {
+            return self.notice_down(repeat);
+        }
         if !repeat {
             self.down_held = false;
         }
         if self.down_held {
             return true;
-        }
-        if self.ui.notifications {
-            return self.notice_down();
         }
         if self.posts.is_empty()
             || self.ui.selected() + 1 != self.posts.len()

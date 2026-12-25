@@ -136,7 +136,7 @@ impl App {
                     return true;
                 }
                 if (focus == d.filter || s.view == View::Picker)
-                    && s.job.is_some()
+                    && s.job.as_ref().is_some_and(|j| !j.op.is_paging())
                     && k != VK_ESCAPE
                 {
                     return true;
@@ -151,9 +151,11 @@ impl App {
                     && matches!(k, VK_RETURN | VK_TAB)
                     && GetKeyState(VK_SHIFT as i32) >= 0
                 {
-                    if s.job.is_none() {
+                    if s.job.is_none() || s.job.as_ref().is_some_and(|j| j.op.is_paging()) {
                         let tab = SendMessageW(d.filter, CB_GETCURSEL, 0, 0) as usize;
                         if tab != s.tab {
+                            s.cancel_paging();
+                            s.people_pager.reset();
                             s.tab = tab;
                             s.begin(Op::SwitchRoster);
                             self.ui.feedback(d.status, tr!(changing_reaction_category));
@@ -246,7 +248,7 @@ impl App {
             }
             return true;
         }
-        if s.job.is_some() {
+        if s.job.as_ref().is_some_and(|j| !j.op.is_paging()) {
             return matches!(
                 key,
                 VK_RETURN
@@ -270,6 +272,24 @@ impl App {
                     | VK_W
                     | VK_DOWN
             );
+        }
+        if s.job.as_ref().is_some_and(|j| j.op.is_paging())
+            && matches!(
+                key,
+                VK_F5
+                    | VK_F6
+                    | VK_N
+                    | VK_B
+                    | VK_R
+                    | VK_F2
+                    | VK_DELETE
+                    | SHOW_REACTORS
+                    | VK_P
+                    | VK_F7
+                    | VK_RIGHT
+            )
+        {
+            s.cancel_paging();
         }
         if key == VK_DELETE && s.view == View::Detail && s.web.is_some() {
             if let Some(row) = s.selected(d).cloned() {
@@ -330,22 +350,29 @@ impl App {
                         &tr!(sort_loaded_top_level_comments, order()[s.sort]),
                     );
                 }
-                (View::People, VK_DOWN)
-                    if focus == d.people.hwnd
-                        && !s.people.is_empty()
-                        && d.people.index() == s.people.len() - 1 =>
-                {
-                    if !crate::ui::repeated(msg) {
-                        s.begin(Op::ScrollRoster);
-                        self.ui.feedback(d.status, tr!(loading_more_people));
+                (View::People, VK_DOWN) if focus == d.people.hwnd => {
+                    let modifiers = [VK_CONTROL, VK_SHIFT, VK_MENU]
+                        .iter()
+                        .any(|&m| GetKeyState(m as i32) < 0);
+                    match s.people_pager.on_down(
+                        d.people.index(),
+                        s.people.len(),
+                        crate::ui::repeated(msg),
+                        modifiers,
+                    ) {
+                        crate::pager::Trigger::Start => s.begin_paging(Op::ScrollRoster, false),
+                        crate::pager::Trigger::Busy | crate::pager::Trigger::Exhausted => {}
+                        crate::pager::Trigger::Ignore => return false,
                     }
                 }
                 (View::People, VK_RETURN | VK_W | VK_P | VK_F7) if focus == d.people.hwnd => {
-                    if let Some(p) = s.people.get(d.people.index()) {
-                        let person = Favorite {
-                            name: p.name.clone(),
-                            url: p.url.clone(),
-                        };
+                    if let Some(person) = s.people.get(d.people.index()).map(|p| Favorite {
+                        name: p.name.clone(),
+                        url: p.url.clone(),
+                    }) {
+                        if key != VK_W {
+                            s.cancel_paging();
+                        }
                         self.discussion_person(person, key);
                     }
                 }
@@ -477,6 +504,7 @@ impl App {
             SHOW_REACTORS => {
                 s.target = row.id;
                 s.tab = 0;
+                s.people_pager.reset();
                 s.begin(Op::OpenRoster);
                 self.ui.feedback(d.status, tr!(loading_people));
             }
@@ -550,14 +578,19 @@ impl App {
                 self.ui
                     .feedback(d.status, tr!(ctrl_a_select_all_ctrl_c_copy));
             }
-            VK_DOWN
-                if focus == d.list.hwnd
-                    && d.list.index().checked_add(1) == Some(s.visible.len()) =>
-            {
-                if !crate::ui::repeated(msg) {
-                    s.begin(Op::More);
-                    self.ui.feedback(d.status, tr!(loading_more_comments));
-                    self.play("loading.wav");
+            VK_DOWN if focus == d.list.hwnd => {
+                let modifiers = [VK_CONTROL, VK_SHIFT, VK_MENU]
+                    .iter()
+                    .any(|&m| GetKeyState(m as i32) < 0);
+                match s.comments_pager.on_down(
+                    d.list.index(),
+                    s.visible.len(),
+                    crate::ui::repeated(msg),
+                    modifiers,
+                ) {
+                    crate::pager::Trigger::Start => s.begin_paging(Op::More, false),
+                    crate::pager::Trigger::Busy | crate::pager::Trigger::Exhausted => {}
+                    crate::pager::Trigger::Ignore => return false,
                 }
             }
             VK_B => {

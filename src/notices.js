@@ -1,4 +1,4 @@
-scroll => {
+(scroll, {scrollMore}) => {
   const page = 'https://www.facebook.com/notifications/';
   if (location.origin !== 'https://www.facebook.com' || !/^\/notifications\/?$/.test(location.pathname)) return {};
   // Only follow Facebook page links. Never click inline actions such as Accept.
@@ -42,7 +42,9 @@ scroll => {
     }
     rows.push({id,text,time,unread:unread?true:read||stamp&&link.hasAttribute('aria-labelledby')?false:null,url,post,target,parent});
   }
-  if(scroll && items.length) items.at(-1).scrollIntoView({block:'center',behavior:'instant'});
+  const scope = document.querySelector('[role=main],main') || document.body;
+  const probe = items.length ? scrollMore(items.at(-1), scope, !!scroll, 'document') : undefined;
+  if (scroll && items.length && !probe.triggered && !probe.at_end) items.at(-1).scrollIntoView({block:'center',behavior:'instant'});
   const empty=!items.length && /알림이 없습니다|아직 알림이 없|没有通知|お知らせはありません|no notifications/i.test(document.body.innerText);
-  return {rows,empty};
+  return {rows,empty,probe};
 }
