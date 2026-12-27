@@ -1,4 +1,4 @@
-(query, more, profileUrl, kind) => {
+(query, more, profileUrl, kind, {scrollMore}) => {
   if (location.origin !== 'https://www.facebook.com') return null;
   if (document.querySelector('input[type=password],form[action*="/login"]') ||
       /^\/(login|checkpoint|two_step_verification|recover|auth_platform)/.test(location.pathname))
@@ -21,16 +21,9 @@
       people.push({person:{name,url},info:''});
       last = link;
     }
-    if (more && last) {
-      // The loading indicator sits below the final name in a separate scroll pane.
-      let pane = last.parentElement;
-      while (pane && pane !== panel &&
-             !(pane.scrollHeight > pane.clientHeight && /auto|scroll/.test(getComputedStyle(pane).overflowY)))
-        pane = pane.parentElement;
-      if (pane && pane.scrollHeight > pane.clientHeight) pane.scrollTop = pane.scrollHeight;
-      else last.scrollIntoView({block:'end'});
-    }
-    if (people.length) return {state:'ok',people};
+    const probe = last ? scrollMore(last, panel, !!more, 'bounded') : undefined;
+    if (more && last && !probe.triggered && !probe.at_end) last.scrollIntoView({block:'end'});
+    if (people.length) return {state:'ok',people,probe};
     if (/친구가 없습니다|친구가 없어요|没有好友|友達がいません|no friends|don.t have any friends/i.test(panel.innerText))
       return {state:'empty',people};
     return null;
@@ -77,8 +70,9 @@
     const info = [...new Set(details)].slice(0,3).join(', ').slice(0,180);
     people.push({person:{name,url},info});
   }
-  if (more && cards.length) cards.at(-1).scrollIntoView({block:'end'});
-  if (people.length) return {state:'ok', people};
+  const probe = cards.length ? scrollMore(cards.at(-1), main, !!more, 'document') : undefined;
+  if (more && cards.length && !probe.triggered && !probe.at_end) cards.at(-1).scrollIntoView({block:'end'});
+  if (people.length) return {state:'ok', people, probe};
   if (!cards.length && /결과가 없|검색 결과 없음|결과를 찾을 수 없|没有结果|未找到结果|結果がありません|no results|couldn.t find any results/i.test(main.innerText))
     return {state:'empty',people};
   return null;

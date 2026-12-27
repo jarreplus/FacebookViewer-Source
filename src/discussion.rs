@@ -114,6 +114,7 @@ struct Report {
     current: String,
     added: String,
     people: Vec<Reactor>,
+    probe: crate::pager::Probe,
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -203,11 +204,19 @@ impl Op {
             Self::Submit | Self::React | Self::SaveEdit | Self::ConfirmDelete
         )
     }
+    pub(super) fn is_paging(self) -> bool {
+        matches!(
+            self,
+            Self::More | Self::Next | Self::ScrollRoster | Self::MorePeople
+        )
+    }
 }
 struct Job {
     op: Op,
     start: Instant,
     tried_menu: bool,
+    announced: bool,
+    generation: Option<u64>,
     rx: Option<Receiver<Option<Report>>>,
 }
 
@@ -231,7 +240,10 @@ pub struct Discussion {
     view: View,
     rows: Vec<Comment>,
     visible: Vec<usize>,
+    visible_labels: Vec<String>,
     expanded: HashSet<String>,
+    comments_pager: crate::pager::Pager,
+    people_pager: crate::pager::Pager,
     write: bool,
     job: Option<Job>,
     target: String,
@@ -325,8 +337,35 @@ impl Discussion {
             op,
             start: Instant::now(),
             tried_menu: false,
+            announced: false,
+            generation: None,
             rx: None,
         });
+    }
+    fn begin_paging(&mut self, op: Op, announced: bool) {
+        let generation = match op {
+            Op::ScrollRoster | Op::MorePeople => self.people_pager.generation(),
+            _ => self.comments_pager.generation(),
+        };
+        self.job = Some(Job {
+            op,
+            start: Instant::now(),
+            tried_menu: false,
+            announced,
+            generation: Some(generation),
+            rx: None,
+        });
+    }
+    fn cancel_paging(&mut self) -> bool {
+        if !self.job.as_ref().is_some_and(|j| j.op.is_paging()) {
+            return false;
+        }
+        let job = self.job.take().unwrap();
+        let pager_announced = match job.op {
+            Op::ScrollRoster | Op::MorePeople => self.people_pager.cancel(),
+            _ => self.comments_pager.cancel(),
+        };
+        pager_announced || job.announced
     }
     fn selected(&self, d: Dialog) -> Option<&Comment> {
         self.visible
@@ -340,12 +379,7 @@ impl Discussion {
             .map(|r| tr!(comment_by, r.name))
             .unwrap_or_else(|| tr!(post_by, self.author))
     }
-    unsafe fn fill(&mut self, d: Dialog, keep: &str) {
-        let old = d.list.index();
-        let top = d.list.top();
-        d.list.clear();
-        self.visible.clear();
-        let mut selected = None;
+    fn build_visible(&self) -> (Vec<usize>, Vec<String>) {
         let by_id: std::collections::HashMap<_, _> =
             self.rows.iter().map(|row| (row.id.as_str(), row)).collect();
         let parents: HashSet<_> = self
@@ -354,6 +388,8 @@ impl Discussion {
             .filter(|row| !row.parent.is_empty())
             .map(|row| row.parent.as_str())
             .collect();
+        let mut indices = Vec::new();
+        let mut labels = Vec::new();
         for i in self.ordered() {
             let row = &self.rows[i];
             if !row.parent.is_empty() && !self.expanded.contains(&row.parent) {
@@ -365,11 +401,59 @@ impl Discussion {
             if !expanded && row.more.is_empty() && parents.contains(row.id.as_str()) {
                 name.push_str(tr!(replies_collapsed));
             }
+            indices.push(i);
+            labels.push(name);
+        }
+        (indices, labels)
+    }
+    unsafe fn sync_list(&mut self, d: Dialog, keep: &str, prefer_append: bool) {
+        if prefer_append {
+            let (new_visible, new_labels) = self.build_visible();
+            let old_len = self.visible.len();
+            let can_append = d.list.managed()
+                && new_visible.len() >= old_len
+                && new_visible[..old_len] == self.visible[..];
+            if can_append {
+                let mut ok = true;
+                for (i, label) in new_labels.iter().enumerate().take(old_len) {
+                    if self.visible_labels[i] != *label {
+                        if d.list.replace(i, label) {
+                            self.visible_labels[i].clone_from(label);
+                        } else {
+                            ok = false;
+                            break;
+                        }
+                    }
+                }
+                if ok {
+                    for (idx, label) in new_visible.into_iter().zip(new_labels).skip(old_len) {
+                        if d.list.push(&label) {
+                            self.visible.push(idx);
+                            self.visible_labels.push(label);
+                        }
+                    }
+                    self.availability(d);
+                    return;
+                }
+            }
+        }
+        self.fill(d, keep);
+    }
+    unsafe fn fill(&mut self, d: Dialog, keep: &str) {
+        let (new_visible, new_labels) = self.build_visible();
+        let old = d.list.index();
+        let top = d.list.top();
+        d.list.clear();
+        self.visible.clear();
+        self.visible_labels.clear();
+        let mut selected = None;
+        for (i, name) in new_visible.into_iter().zip(new_labels) {
             if d.list.push(&name) {
-                if row.id == keep {
+                if self.rows[i].id == keep {
                     selected = Some(self.visible.len());
                 }
                 self.visible.push(i);
+                self.visible_labels.push(name);
             }
         }
         if !self.visible.is_empty() {
@@ -402,36 +486,58 @@ impl Discussion {
                 ui.feedback(d.status, tr!(checking_result));
                 return false;
             }
-            let stage = self.job.take().unwrap().op;
-            if matches!(
-                stage,
-                Op::Roster
-                    | Op::OpenRoster
-                    | Op::SwitchRoster
-                    | Op::ScrollRoster
-                    | Op::MorePeople
-                    | Op::CloseRoster
-            ) {
-                return self.leave_people(ui);
-            }
-            if stage == Op::Dismiss {
+            if self
+                .job
+                .as_ref()
+                .is_some_and(|j| matches!(j.op, Op::More | Op::Next))
+            {
+                let announced = self.cancel_paging();
+                if self.view == View::List {
+                    ui.feedback(
+                        d.status,
+                        if announced {
+                            tr!(loading_canceled)
+                        } else {
+                            tr!(enter_read_r_react_shift_r_people)
+                        },
+                    );
+                    return false;
+                }
+            } else {
+                let stage = self.job.take().unwrap().op;
+                if matches!(stage, Op::ScrollRoster | Op::MorePeople) {
+                    self.people_pager.cancel();
+                }
+                if matches!(
+                    stage,
+                    Op::Roster
+                        | Op::OpenRoster
+                        | Op::SwitchRoster
+                        | Op::ScrollRoster
+                        | Op::MorePeople
+                        | Op::CloseRoster
+                ) {
+                    return self.leave_people(ui);
+                }
+                if stage == Op::Dismiss {
+                    return true;
+                }
+                if self.view == View::Write {
+                    EnableWindow(d.input, 1);
+                    EnableWindow(d.accept, 1);
+                    SetFocus(d.input);
+                    ui.feedback(d.status, tr!(posting_canceled));
+                    return false;
+                }
+                if self.entry == VK_C && !self.rows.is_empty() {
+                    if matches!(stage, Op::Picker | Op::Hover | Op::Aim | Op::React) {
+                        self.begin(Op::Dismiss);
+                    }
+                    self.list(ui);
+                    return false;
+                }
                 return true;
             }
-            if self.view == View::Write {
-                EnableWindow(d.input, 1);
-                EnableWindow(d.accept, 1);
-                SetFocus(d.input);
-                ui.feedback(d.status, tr!(posting_canceled));
-                return false;
-            }
-            if self.entry == VK_C && !self.rows.is_empty() {
-                if matches!(stage, Op::Picker | Op::Hover | Op::Aim | Op::React) {
-                    self.begin(Op::Dismiss);
-                }
-                self.list(ui);
-                return false;
-            }
-            return true;
         }
         if self.view == View::Write {
             if text(d.input).replace("\r\n", "\n").trim() != self.original.trim()
@@ -514,6 +620,7 @@ impl Discussion {
             .Navigate(&windows::core::HSTRING::from(&self.url))
             .is_ok()
         {
+            self.comments_pager.reset();
             self.begin(Op::Load);
             ui.feedback(d.status, tr!(label_refreshing_comments));
         } else {
@@ -589,7 +696,16 @@ impl App {
             view: View::List,
             rows: vec![],
             visible: vec![],
+            visible_labels: vec![],
             expanded: HashSet::new(),
+            comments_pager: crate::pager::Pager::new(crate::pager::Policy::new(
+                Duration::from_secs(2),
+                Duration::from_secs(8),
+            )),
+            people_pager: crate::pager::Pager::new(crate::pager::Policy::new(
+                Duration::from_secs(2),
+                Duration::from_secs(6),
+            )),
             write: false,
             job: None,
             target: String::new(),

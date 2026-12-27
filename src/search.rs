@@ -16,11 +16,16 @@ struct Person {
 pub struct Results {
     state: String,
     people: Vec<Person>,
+    #[serde(default)]
+    probe: crate::pager::Probe,
 }
 
 struct Pending {
     started: Instant,
     scroll: bool,
+    is_more: bool,
+    announced: bool,
+    generation: Option<u64>,
     response: Option<Receiver<Option<Results>>>,
 }
 
@@ -58,7 +63,6 @@ enum Request {
     More,
 }
 
-#[derive(Default)]
 pub struct Search {
     web: Option<Web>,
     query: String,
@@ -68,7 +72,25 @@ pub struct Search {
     pending: Option<Pending>,
     return_to_results: bool,
     position: usize,
-    down_held: bool,
+    pager: crate::pager::Pager,
+}
+impl Default for Search {
+    fn default() -> Self {
+        Self {
+            web: None,
+            query: String::new(),
+            kind: Kind::default(),
+            automatic: false,
+            people: Vec::new(),
+            pending: None,
+            return_to_results: false,
+            position: 0,
+            pager: crate::pager::Pager::new(crate::pager::Policy::new(
+                Duration::from_secs(2),
+                Duration::from_secs(8),
+            )),
+        }
+    }
 }
 
 impl Search {
@@ -116,6 +138,7 @@ impl App {
         if IsWindowVisible(self.ui.search) == 0 {
             return;
         }
+        self.search.pager.cancel();
         self.search.pending = None;
         self.search.position = self.search_index();
         self.search.return_to_results = true;
@@ -174,6 +197,7 @@ impl App {
         let friends = kind == Kind::Friends;
         if more {
             if self.search.pending.is_some() {
+                self.search.pager.cancel();
                 return;
             }
         } else {
@@ -218,30 +242,29 @@ impl App {
         self.search.pending = Some(Pending {
             started: Instant::now(),
             scroll: more,
+            is_more: more,
+            announced: false,
+            generation: more.then(|| self.search.pager.generation()),
             response: None,
         });
         trace!("{} 시작 추가={more}", kind.label());
-        if !continuing {
-            self.play("loading.wav");
-        }
-        self.ui.feedback(
-            self.ui.search_status,
-            if friends {
-                if more {
-                    tr!(loading_more_friends)
-                } else {
+        if !more {
+            if !continuing {
+                self.play("loading.wav");
+            }
+            self.ui.feedback(
+                self.ui.search_status,
+                if friends {
                     tr!(loading_friends)
-                }
-            } else if more {
-                tr!(loading_more_results)
-            } else {
-                match kind {
-                    Kind::Pages => tr!(searching_pages),
-                    Kind::Groups => tr!(searching_groups),
-                    _ => tr!(searching_people),
-                }
-            },
-        );
+                } else {
+                    match kind {
+                        Kind::Pages => tr!(searching_pages),
+                        Kind::Groups => tr!(searching_groups),
+                        _ => tr!(searching_people),
+                    }
+                },
+            );
+        }
     }
     unsafe fn finish_search(&mut self, msg: &str) {
         self.end_search(msg, true);
@@ -274,8 +297,29 @@ impl App {
         let Some(pending) = &mut self.search.pending else {
             return;
         };
+        let is_more = pending.is_more;
+        let was_announced = pending.announced;
         let old = self.search.people.len();
-        if pending.started.elapsed() > Duration::from_secs(if old == 0 { 20 } else { 8 }) {
+        if is_more {
+            if pending.generation != Some(self.search.pager.generation()) {
+                self.search.pending = None;
+                return;
+            }
+            if let crate::pager::PollOutcome::TimedOut { announced_loading } =
+                self.search.pager.poll_timeout()
+            {
+                self.search.pending = None;
+                if announced_loading || was_announced {
+                    self.play("loaded.wav");
+                }
+                self.ui.search_message(if friends {
+                    tr!(no_more_friends_found)
+                } else {
+                    tr!(no_more_results)
+                });
+                return;
+            }
+        } else if pending.started.elapsed() > Duration::from_secs(if old == 0 { 20 } else { 8 }) {
             self.finish_search(if friends {
                 if old == 0 {
                     tr!(friends_unavailable_check_login_and_retry)
@@ -317,6 +361,15 @@ impl App {
             return;
         };
         match result.state.as_str() {
+            "login" if is_more => {
+                self.search.pending = None;
+                if self.search.pager.cancel() || was_announced {
+                    self.play("loaded.wav");
+                }
+                self.ui
+                    .search_message(tr!(login_required_close_search_and_press_f5));
+                return;
+            }
             "login" => return self.finish_search(tr!(login_required_close_search_and_press_f5)),
             "empty" if self.search.automatic && old == 0 && kind != Kind::Groups => {
                 let next = if kind == Kind::People {
@@ -325,6 +378,18 @@ impl App {
                     Kind::Groups
                 };
                 return self.start_search(Request::Fallback(next));
+            }
+            "empty" if is_more => {
+                self.search.pending = None;
+                if self.search.pager.fail_exhausted() || was_announced {
+                    self.play("loaded.wav");
+                }
+                self.ui.search_message(if friends {
+                    tr!(no_more_friends_found)
+                } else {
+                    tr!(no_more_results)
+                });
+                return;
             }
             "empty" => {
                 return self.finish_search(if friends {
@@ -353,12 +418,45 @@ impl App {
         }
         let total = self.search.people.len();
         if total == old {
+            if is_more {
+                match self.search.pager.note_probe(result.probe) {
+                    crate::pager::ProbeEffect::AnnounceLoading => {
+                        if let Some(p) = &mut self.search.pending {
+                            p.announced = true;
+                        }
+                        self.play("loading.wav");
+                        self.ui.feedback(
+                            self.ui.search_status,
+                            if friends {
+                                tr!(loading_more_friends)
+                            } else {
+                                tr!(loading_more_results)
+                            },
+                        );
+                    }
+                    crate::pager::ProbeEffect::Exhausted => {
+                        self.search.pending = None;
+                        self.ui.search_message(if friends {
+                            tr!(no_more_friends_found)
+                        } else {
+                            tr!(no_more_results)
+                        });
+                    }
+                    crate::pager::ProbeEffect::Continue => {}
+                }
+            }
             return;
         }
-        let advance = if old == 0 {
-            GetFocus() != self.ui.search_close
+        let advance_to = if is_more {
+            let loaded = self.search.pager.on_items(
+                total,
+                self.search_index(),
+                GetFocus() == self.ui.results.hwnd,
+            );
+            loaded.advance_to
         } else {
-            GetFocus() == self.ui.results.hwnd && self.search_index() == old - 1
+            self.search.pager.reset();
+            (GetFocus() != self.ui.search_close).then_some(0)
         };
         let unit = if matches!(kind, Kind::Friends | Kind::People) {
             tr!(people)
@@ -369,17 +467,12 @@ impl App {
             &tr!(enter_timeline_w_add_e_favorites, kind.label(), total, unit),
             false,
         );
-        if advance {
-            self.ui.results.select(old);
-            if old == 0 {
+        if let Some(target) = advance_to {
+            if is_more {
+                self.ui.results.select_and_notify(target);
+            } else {
+                self.ui.results.select(target);
                 SetFocus(self.ui.results.hwnd);
-            } else if !self.ui.results.managed() {
-                windows_sys::Win32::UI::Accessibility::NotifyWinEvent(
-                    EVENT_OBJECT_SELECTION,
-                    self.ui.results.hwnd,
-                    OBJID_CLIENT,
-                    old as i32 + 1,
-                );
             }
         }
     }
@@ -389,15 +482,7 @@ impl App {
         let plain = [VK_CONTROL, VK_MENU, VK_SHIFT]
             .iter()
             .all(|&key| GetKeyState(key as i32) >= 0);
-        if k == VK_DOWN && !repeat {
-            self.search.down_held = false;
-        }
-        if repeat
-            && (k == VK_RETURN
-                || (list
-                    && (matches!(k, VK_W | VK_E | VK_Q)
-                        || (k == VK_DOWN && self.search.down_held))))
-        {
+        if repeat && (k == VK_RETURN || (list && matches!(k, VK_W | VK_E | VK_Q))) {
             return true;
         }
         match k {
@@ -416,14 +501,17 @@ impl App {
                     self.visit_author(entry);
                 }
             }
-            VK_DOWN
-                if list
-                    && plain
-                    && !self.search.people.is_empty()
-                    && self.search_index() == self.search.people.len() - 1 =>
-            {
-                self.search.down_held = true;
-                self.start_search(Request::More)
+            VK_DOWN if list => {
+                match self.search.pager.on_down(
+                    self.search_index(),
+                    self.search.people.len(),
+                    repeat,
+                    !plain,
+                ) {
+                    crate::pager::Trigger::Start => self.start_search(Request::More),
+                    crate::pager::Trigger::Busy | crate::pager::Trigger::Exhausted => {}
+                    crate::pager::Trigger::Ignore => return false,
+                }
             }
             VK_W if list && plain => self.favorite_action(true),
             VK_E if list && plain => self.favorite_action(false),

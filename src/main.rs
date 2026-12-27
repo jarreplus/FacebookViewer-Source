@@ -23,6 +23,7 @@ mod links;
 mod loading;
 mod navigation;
 mod notices;
+mod pager;
 mod posts;
 mod preferences;
 mod recovery;

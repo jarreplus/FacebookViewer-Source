@@ -1,4 +1,4 @@
-(q, {profileUrl, all, buttons, login, samePost, paste}) => {
+(q, {profileUrl, all, buttons, login, samePost, paste, scrollMore}) => {
   const result = (state, fields={}) => ({state,...fields});
   const wait = () => result('wait');
   const label = n => n?.getAttribute('aria-label')?.trim() || '';
@@ -13,6 +13,7 @@
   const hasPost = root => buttons(root).some(n=>/게시물에 (댓글 남기기|공감하기)|评论此帖|投稿にコメント|comment on|react to/i.test(label(n))) ||
     root.querySelector('a[href*="comment_id="],form [contenteditable=true]');
   const root = dialogs.reverse().find(hasPost) || (!dialogs.length && all(document,'[role=main],main').find(hasPost));
+  const inDialog = !!root?.matches?.('[role=dialog]');
   const inRoster=['switchRoster','roster','scrollRoster','closeRoster'].includes(q.op);
   if (!root&&!inRoster) return wait();
   const article = '[role=article][aria-label]';
@@ -140,11 +141,9 @@
     if(active!==q.tab||(!roster.querySelector('a[href]')&&all(roster,'[role=progressbar]').length)) return wait();
     const anchors=all(roster,'a[href]').filter(a=>profileUrl(a));
     if(q.op==='scrollRoster'){
-      let p=anchors.at(-1);
-      while(p && p!==roster && !(p.scrollHeight>p.clientHeight+4 && /auto|scroll/.test(getComputedStyle(p).overflowY))) p=p.parentElement;
-      if(!p||p===roster) return result('empty');
-      p.scrollTop=p.scrollHeight;
-      return result('ok');
+      if(!anchors.length) return result('empty');
+      const probe = scrollMore(anchors.at(-1), roster, true, 'bounded');
+      return result(probe.at_end ? 'empty' : 'ok', {probe});
     }
     const people=new Map();
     for(const a of anchors){
@@ -156,9 +155,14 @@
       row.kind=kind||row.kind||names.find(n=>choices[active].startsWith(n))||'';
       people.set(url,row);
     }
-    return result('ok',{choices,people:[...people.values()].filter(p=>p.name)});
+    const probe = anchors.length ? scrollMore(anchors.at(-1), roster, false, 'bounded') : undefined;
+    return result('ok',{choices,people:[...people.values()].filter(p=>p.name),probe});
   }
-  const snapshot = () => result('ok',{rows,count,write:!!mainEditor()});
+  const snapshot = () => {
+    const last = [...entries.values()].at(-1)?.node;
+    const probe = last ? scrollMore(last, root, false, inDialog ? 'modal' : 'document') : undefined;
+    return result('ok',{rows,count,write:!!mainEditor(),probe});
+  };
   // Scope every destructive step to the selected author, ID and original text.
   const menus=()=>all(document,'[role=menu]');
   const ownTarget=target?.row.mine && target.row.body===q.original;
@@ -245,14 +249,15 @@
     const last = [...entries.values()].at(-1)?.node;
     if (!last) return result('empty');
     const more = buttons(root).find(n=>/^(댓글 더 보기|이전 댓글 보기|더 많은 댓글 보기|查看更多评论|以前のコメントを表示|他のコメントを見る|view (?:more|previous) comments)$/i.test(text(n)));
-    if (more) more.click();
-    else {
-      let p=last.parentElement;
-      while(p && !(p.scrollHeight>p.clientHeight && /auto|scroll/.test(getComputedStyle(p).overflowY))) p=p.parentElement;
-      if (p) p.scrollTop=p.scrollHeight;
-      else window.scrollTo(0,document.documentElement.scrollHeight);
+    if (more) {
+      more.click();
+      const probe = scrollMore(last, root, false, inDialog ? 'modal' : 'document');
+      probe.triggered = true;
+      probe.at_end = false;
+      return result('ok', {probe});
     }
-    return result('ok');
+    const probe = scrollMore(last, root, true, inDialog ? 'modal' : 'document');
+    return result(probe.at_end ? 'empty' : 'ok', {probe});
   }
   if (q.op==='expand') {
     if (!target?.expand) return result('empty');

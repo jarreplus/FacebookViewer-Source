@@ -37,6 +37,7 @@ impl Discussion {
             return true;
         }
         self.people.clear();
+        self.people_pager.reset();
         self.begin(Op::CloseRoster);
         self.list(ui);
         false

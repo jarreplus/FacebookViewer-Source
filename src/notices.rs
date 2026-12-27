@@ -52,6 +52,7 @@ struct Reply {
     rows: Vec<Notice>,
     empty: bool,
     posts: Vec<Post>,
+    probe: crate::pager::Probe,
 }
 pub(super) struct Saved {
     pub posts: Vec<Post>,
@@ -60,15 +61,21 @@ pub(super) struct Saved {
 }
 enum Task {
     Refresh,
-    More { scroll: bool, position: usize },
-    Open { row: Box<Notice>, web: Web },
+    More {
+        scroll: bool,
+        announced: bool,
+        generation: u64,
+    },
+    Open {
+        row: Box<Notice>,
+        web: Web,
+    },
 }
 struct Job {
     task: Task,
     started: Instant,
     rx: Option<Receiver<Option<Reply>>>,
 }
-#[derive(Default)]
 pub(super) struct Notices {
     pub saved: Option<Saved>,
     rows: Vec<Notice>,
@@ -76,6 +83,23 @@ pub(super) struct Notices {
     page: Option<Web>,
     job: Option<Job>,
     status: String,
+    pager: crate::pager::Pager,
+}
+impl Default for Notices {
+    fn default() -> Self {
+        Self {
+            saved: None,
+            rows: Vec::new(),
+            pos: 0,
+            page: None,
+            job: None,
+            status: String::new(),
+            pager: crate::pager::Pager::new(crate::pager::Policy::new(
+                Duration::from_secs(2),
+                Duration::from_secs(6),
+            )),
+        }
+    }
 }
 impl Notices {
     unsafe fn hide_page(&self) {
@@ -108,6 +132,9 @@ impl App {
                 self.notices.hide_page();
                 self.notices.pos = self.ui.selected();
                 if let Some(job) = self.notices.job.take() {
+                    if matches!(job.task, Task::More { .. }) {
+                        self.notices.pager.cancel();
+                    }
                     self.notices.status = tr!(notification_request_canceled).into();
                     if matches!(job.task, Task::Refresh) {
                         self.notices.page = None;
@@ -174,6 +201,7 @@ impl App {
     }
     unsafe fn load_notices(&mut self) {
         self.notices.job = None;
+        self.notices.pager.reset();
         let page = Web::facebook(self.ui.browser, &self.settings)
             .ok()
             .filter(|w| {
@@ -187,32 +215,67 @@ impl App {
         self.notices.page = page;
         self.notice_job(Task::Refresh);
     }
-    pub(super) unsafe fn notice_down(&mut self) -> bool {
-        if self.ui.helping
-            || self.ui.detail
-            || self.notices.rows.is_empty()
-            || self.ui.selected() + 1 != self.notices.rows.len()
-            || [VK_CONTROL, VK_SHIFT, VK_MENU]
-                .iter()
-                .any(|&key| GetKeyState(key as i32) < 0)
-        {
+    pub(super) unsafe fn notice_down(&mut self, repeat: bool) -> bool {
+        if self.ui.helping || self.ui.detail {
             return false;
         }
-        self.down_held = true;
-        if self.notices.job.is_none() {
-            if self.notices.page.is_none() {
-                self.load_notices();
-            } else {
-                self.notice_job(Task::More {
-                    scroll: true,
-                    position: self.ui.selected(),
-                });
+        if matches!(
+            self.notices.job,
+            Some(Job {
+                task: Task::Refresh | Task::Open { .. },
+                ..
+            })
+        ) {
+            return false;
+        }
+        let modifiers = [VK_CONTROL, VK_SHIFT, VK_MENU]
+            .iter()
+            .any(|&key| GetKeyState(key as i32) < 0);
+        match self.notices.pager.on_down(
+            self.ui.selected(),
+            self.notices.rows.len(),
+            repeat,
+            modifiers,
+        ) {
+            crate::pager::Trigger::Ignore => false,
+            crate::pager::Trigger::Busy | crate::pager::Trigger::Exhausted => true,
+            crate::pager::Trigger::Start => {
+                if self.notices.page.is_none() {
+                    self.notices.pager.reset();
+                    self.load_notices();
+                } else {
+                    if let Some(page) = &self.notices.page {
+                        let _ = page.controller.SetIsVisible(true);
+                    }
+                    self.notices.job = Some(Job {
+                        task: Task::More {
+                            scroll: true,
+                            announced: false,
+                            generation: self.notices.pager.generation(),
+                        },
+                        started: Instant::now(),
+                        rx: None,
+                    });
+                }
+                true
             }
         }
-        true
     }
     pub(super) unsafe fn notice_key(&mut self, k: u16, plain: bool) -> bool {
         let menu = GetFocus() == self.ui.menu;
+        if matches!(k, VK_F5 | VK_RETURN)
+            && matches!(
+                self.notices.job,
+                Some(Job {
+                    task: Task::More { .. },
+                    ..
+                })
+            )
+        {
+            self.notices.pager.cancel();
+            self.notices.job = None;
+            self.notices.hide_page();
+        }
         match k {
             VK_RETURN if menu => {
                 SetFocus(self.ui.list);
@@ -235,9 +298,15 @@ impl App {
             VK_F6 => self.open_notice_web(true),
             VK_O if plain && !menu => self.open_notice_web(false),
             VK_ESCAPE if self.notices.job.is_some() => {
-                self.notices.job = None;
+                let job = self.notices.job.take().unwrap();
+                let was_announced = match job.task {
+                    Task::More { announced, .. } => self.notices.pager.cancel() || announced,
+                    _ => true,
+                };
                 self.notice_status(tr!(notification_request_canceled));
-                self.play("loaded.wav");
+                if was_announced {
+                    self.play("loaded.wav");
+                }
             }
             VK_RETURN if self.notices.job.is_none() => {
                 let Some(row) = self.notices.rows.get(self.ui.selected()).cloned() else {
@@ -275,7 +344,11 @@ impl App {
         } else {
             self.notices.rows.get(pos).map_or(PAGE, |n| n.url.as_str())
         };
-        self.notices.job = None;
+        if let Some(job) = self.notices.job.take() {
+            if matches!(job.task, Task::More { .. }) {
+                self.notices.pager.cancel();
+            }
+        }
         self.notices.status = if all {
             tr!(opened_notifications_on_the_web)
         } else if url == PAGE {
@@ -298,12 +371,25 @@ impl App {
             return;
         };
         let elapsed = job.started.elapsed();
-        let expired = elapsed
-            >= Duration::from_secs(if matches!(job.task, Task::More { .. }) {
-                6
-            } else {
-                9
-            });
+        let more_timeout = if let Task::More { generation, .. } = job.task {
+            if generation != self.notices.pager.generation() {
+                self.notices.hide_page();
+                return;
+            }
+            match self.notices.pager.poll_timeout() {
+                crate::pager::PollOutcome::Pending => None,
+                crate::pager::PollOutcome::TimedOut { announced_loading } => {
+                    Some(announced_loading)
+                }
+            }
+        } else {
+            None
+        };
+        let expired = if matches!(job.task, Task::More { .. }) {
+            more_timeout.is_some()
+        } else {
+            elapsed >= Duration::from_secs(9)
+        };
         let mut failed = false;
         let mut result = None;
         if let Some(rx) = job.rx.take() {
@@ -328,7 +414,7 @@ impl App {
             }
         }
         if let Some(mut r) = result {
-            match &job.task {
+            match &mut job.task {
                 Task::Open { row, .. } if r.posts.len() == 1 && r.posts[0].url == row.post => {
                     self.posts = std::mem::take(&mut r.posts);
                     self.notices.status = tr!(notification_target_opened).into();
@@ -351,11 +437,12 @@ impl App {
                         .and_then(|old| r.rows.iter().position(|n| n.id == old.id))
                         .unwrap_or(0);
                     self.notices.rows = r.rows;
+                    self.notices.pager.reset();
                     self.render_notices(pos);
                     self.notices_loaded(0);
                     return;
                 }
-                Task::More { position, .. } => {
+                Task::More { announced, .. } => {
                     let before = self.notices.rows.len();
                     let ids: std::collections::HashSet<_> =
                         self.notices.rows.iter().map(|n| n.id.clone()).collect();
@@ -365,11 +452,31 @@ impl App {
                         }
                     }
                     if self.notices.rows.len() > before {
-                        if self.ui.selected() == *position {
-                            self.ui.select_next(before);
+                        let loaded = self.notices.pager.on_items(
+                            self.notices.rows.len(),
+                            self.ui.selected(),
+                            GetFocus() == self.ui.list,
+                        );
+                        if let Some(next) = loaded.advance_to {
+                            self.ui.select_next(next);
                         }
                         self.notices_loaded(before);
                         return;
+                    }
+                    match self.notices.pager.note_probe(r.probe) {
+                        crate::pager::ProbeEffect::AnnounceLoading => {
+                            *announced = true;
+                            self.notices.status = tr!(loading_notifications).into();
+                            self.ui.say(tr!(loading_notifications));
+                            self.play("loading.wav");
+                            self.notices.job = Some(job);
+                            return;
+                        }
+                        crate::pager::ProbeEffect::Exhausted => {
+                            self.notice_status(tr!(no_more_notifications));
+                            return;
+                        }
+                        crate::pager::ProbeEffect::Continue => {}
                     }
                 }
                 _ => {}
@@ -393,20 +500,41 @@ impl App {
                         *scroll = false;
                     }
                     self.notices.page.as_ref().and_then(|w| {
-                        w.read_page(format!("({})({scroll})", include_str!("notices.js")))
-                            .ok()
+                        w.read_page(format!(
+                            "({})({scroll}, {})",
+                            include_str!("notices.js"),
+                            crate::web::FACEBOOK
+                        ))
+                        .ok()
                     })
                 }
             };
             failed = job.rx.is_none();
         }
         if expired || failed {
-            self.play("loaded.wav");
             trace!("알림 처리 종료 시간초과={expired} 오류={failed}");
             match job.task {
-                Task::Open { .. } => self.open_notice_web(false),
-                Task::More { .. } if !failed => self.notice_status(tr!(no_more_notifications)),
-                _ => self.notice_status(tr!(cannot_load_notifications_f5_retry_f6_web)),
+                Task::Open { .. } => {
+                    self.play("loaded.wav");
+                    self.open_notice_web(false);
+                }
+                Task::More { announced, .. } => {
+                    let was_announced = self.notices.pager.fail_exhausted()
+                        || more_timeout == Some(true)
+                        || announced;
+                    if was_announced {
+                        self.play("loaded.wav");
+                    }
+                    self.notice_status(if failed {
+                        tr!(cannot_load_notifications_f5_retry_f6_web)
+                    } else {
+                        tr!(no_more_notifications)
+                    });
+                }
+                Task::Refresh => {
+                    self.play("loaded.wav");
+                    self.notice_status(tr!(cannot_load_notifications_f5_retry_f6_web));
+                }
             }
         } else {
             self.notices.job = Some(job);
