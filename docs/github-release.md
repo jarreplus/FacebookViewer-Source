@@ -1,51 +1,39 @@
-# Facebook Viewer 1.3.1 · Windows x64
+# Facebook Viewer 1.4.0 · Windows x64
 
-Download **FacebookViewer-1.3.1-win-x64.zip** and extract the whole folder. Requires Microsoft Edge WebView2 Runtime. This is an unofficial client.
+[Windows x64 포터블 다운로드 · Download ZIP](https://github.com/jarreplus/FacebookViewer/releases/download/v1.4.0/FacebookViewer-1.4.0-win-x64.zip) · [SHA256SUMS.txt](https://github.com/jarreplus/FacebookViewer/releases/download/v1.4.0/SHA256SUMS.txt) · [Source v1.4.0](https://github.com/jarreplus/FacebookViewer-Source/tree/v1.4.0) · [PR #1](https://github.com/jarreplus/FacebookViewer-Source/pull/1)
 
 ## 한국어
-체크박스에서 Space로 값을 바꾼 뒤 Enter를 누르면 설정 창이 닫힙니다. 언어 선택에서도 Enter로 닫을 수 있습니다. 캐시 삭제와 로그아웃 버튼에서는 Enter로 해당 기능을 실행합니다.
 
-Backspace 또는 Esc로 이전 화면에 돌아가면 짧은 효과음이 납니다. F3 설정의 소리 출력 항목에서 알림음을 끌 수 있습니다.
+- 댓글, 공감한 사람, 알림, 검색 결과, 친구 목록에서 마지막 항목에 도착하면 아래 방향키를 한 번 더 눌러 다음 항목을 불러올 수 있습니다.
+- 불러오는 동안에도 이전 항목으로 이동하거나 내용을 읽을 수 있습니다. 마지막 항목에 그대로 있으면 첫 번째 새 항목으로 이동하고, 다른 항목으로 옮겼다면 읽던 위치를 유지합니다.
+- 목록이 끝난 것을 확인하면 아래 방향키를 다시 눌러도 불러오기를 반복하지 않습니다. 불러오는 중에는 Esc 또는 Backspace로 취소할 수 있습니다.
+- 홈, 내 타임라인, 작성자 타임라인의 게시물 불러오기 방식은 그대로입니다.
 
-작성자 타임라인에서 Backspace를 누르면 이전 화면으로, 내 타임라인에서는 홈으로 돌아갑니다. 홈 목록에서는 아무 동작도 하지 않습니다.
-L로 연 링크 목록에서 Backspace를 누르면 원래 게시물이나 댓글로 돌아갑니다. D로 연 기사에서는 링크 목록으로, 마침표로 바로 연 기사에서는 게시물로 돌아갑니다.
-
-게시물 본문, 댓글 목록, 댓글과 답글 본문에서 Backspace 또는 Esc를 누르면 한 단계 뒤로 돌아갑니다. 글을 쓰거나 검색할 때 Backspace는 글자를 지웁니다.
-
-키보드와 스크린 리더로 타임라인, 알림, 댓글과 공감을 탐색할 수 있습니다. 압축을 풀고 facebook-viewer.exe를 실행하세요. F1은 도움말입니다. F3 설정에서 캐시 삭제 다음의 언어를 선택하고 앱을 다시 시작하세요. Windows default는 Windows 표시 언어를 따릅니다.
+ZIP 전체를 풀고 facebook-viewer.exe를 실행하세요. F1로 도움말을 읽을 수 있습니다.
 
 ## English
-Press Space to toggle a checkbox. Enter closes settings from a checkbox or the language selector. On Clear cache and Log out, Enter activates the button.
 
-A short sound plays when you go back with Backspace or Esc. To turn off sounds, press F3 and uncheck Sounds.
+- In comments, reaction lists, notifications, search results and friends lists, press Down again on the last item to load more.
+- You can keep reading while items load. Focus moves to the first new item only if you stay on the last item. If you move elsewhere, you keep your place.
+- Once the end is confirmed, pressing Down again no longer repeats the request. Press Esc or Backspace to cancel a pending request.
+- Post loading on Home, My timeline and author timelines is unchanged.
 
-Backspace returns from an author’s timeline to the previous screen and from My timeline to Home. It does nothing on the Home list.
-Backspace closes the links list and returns to the post or comment. From an article opened with D it returns to links. From an article opened with the period key it returns to the post.
-
-Press Backspace or Esc to go back one step from a post, the comments list, or an open comment or reply. In text and search fields, Backspace deletes text.
-
-Read timelines, notifications and comments and use reactions with a keyboard and screen reader. Run facebook-viewer.exe and press F1 for help. Press F3, Tab to Language after Clear cache, select an option and restart. Windows default follows your Windows display language.
+Extract the entire ZIP and run facebook-viewer.exe. Press F1 for help.
 
 ## 简体中文
-按空格键切换复选框。在复选框或语言选择框中按 Enter 可关闭设置。在清除缓存或退出登录按钮上按 Enter 会执行相应操作。
 
-按 Backspace 或 Esc 返回上一屏时会播放简短的提示音。按 F3 并取消选中“音效”可关闭声音。
+- 在评论、回应者名单、通知、搜索结果和好友列表的最后一项上，再按一次下方向键即可加载更多内容。
+- 加载时仍可浏览和阅读。若停留在最后一项，焦点会移到第一条新内容。若已移到其他位置，焦点会保留在那里。
+- 确认已到列表末尾后，再按下方向键不会重复加载。加载时可按 Esc 或 Backspace 取消。
+- 首页、我的时间线和作者时间线的帖子加载方式不变。
 
-在作者时间线上按 Backspace 返回上一屏，在我的时间线上按此键返回首页。在首页列表中按此键无操作。
-在链接列表中按 Backspace 返回原帖或评论。阅读文章时，按 Backspace 可从 D 打开的文章返回链接列表，从句号键打开的文章返回原帖。
-
-在帖子正文、评论列表、评论或回复正文中，按 Backspace 或 Esc 返回上一级。在输入框和搜索框中，Backspace 仍用于删除文字。
-
-使用键盘和屏幕阅读器浏览时间线、通知、评论并发送表情回应。运行 facebook-viewer.exe，按 F1 查看帮助。按 F3 打开设置，用 Tab 移到清除缓存后的语言选项，选择后重启应用。Windows default 使用 Windows 显示语言。
+请完整解压 ZIP 并运行 facebook-viewer.exe。按 F1 查看帮助。
 
 ## 日本語
-Space でチェックを切り替えます。チェックボックスや言語欄で Enter を押すと設定が閉じます。キャッシュ削除とログアウトのボタンでは Enter でその操作を実行します。
 
-Backspace または Esc で前の画面に戻ると短い効果音が鳴ります。F3 で設定を開き、「効果音」のチェックを外すと音をオフにできます。
+- コメント、リアクションした人、お知らせ、検索結果、友達の各一覧で、最後の項目でもう一度下矢印キーを押すと、続きを読み込みます。
+- 読み込み中も前の項目に移動して読めます。最後の項目に留まっていれば追加された最初の項目に移動し、別の項目に移動していればその位置を保ちます。
+- 一覧の末尾を確認した後は、下矢印キーを押しても読み込みを繰り返しません。読み込み中は Esc または Backspace でキャンセルできます。
+- ホーム、自分や投稿者のタイムラインでの投稿の読み込み方法は変わりません。
 
-投稿者のタイムラインで Backspace を押すと前の画面に、自分のタイムラインではホームに戻ります。ホームの一覧では何も起こりません。
-リンク一覧で Backspace を押すと元の投稿やコメントに戻ります。D で開いた記事からはリンク一覧に、ピリオドキーで開いた記事からは投稿に戻ります。
-
-投稿本文、コメント一覧、コメントや返信の本文では、Backspace または Esc で一つ前の画面に戻ります。入力欄や検索欄では Backspace で文字を削除できます。
-
-キーボードとスクリーンリーダーでタイムラインやお知らせ、コメントを読み、リアクションを送れます。facebook-viewer.exe を実行し、F1 でヘルプを開きます。F3 で設定を開き、Tab でキャッシュ削除の次の言語欄に移動します。選択後にアプリを再起動してください。Windows default は Windows の表示言語に従います。
+ZIP 全体を展開して facebook-viewer.exe を起動してください。F1 でヘルプを開けます。

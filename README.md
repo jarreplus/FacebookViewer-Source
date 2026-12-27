@@ -1,6 +1,10 @@
-# Facebook Viewer 1.3.1 — Windows 64비트 포터블 배포판
+# Facebook Viewer 1.4.0 — Windows 64비트 포터블 배포판
 
 Keyboard and screen reader access to Facebook for Windows. [English](locales/start.en.txt) · [简体中文](locales/start.zh-Hans.txt) · [日本語](locales/start.ja.txt) · [한국어](docs/start.txt)
+
+1.4.0에서 달라진 점은 [릴리스 노트](docs/release-notes.txt)에서 확인할 수 있습니다.
+
+댓글, 공감한 사람, 알림, 검색 결과, 친구 목록에서 마지막 항목에 도착하면 아래 방향키를 한 번 더 눌러 다음 항목을 불러올 수 있습니다. 불러오는 동안에도 이전 항목으로 이동하거나 내용을 읽을 수 있습니다. 마지막 항목에 그대로 있으면 첫 번째 새 항목으로 이동하고, 다른 항목으로 옮겼다면 읽던 위치를 유지합니다.
 
 게시물 본문, 댓글 목록, 댓글과 답글 본문에서 Backspace 또는 Esc를 누르면 한 단계 뒤로 돌아갑니다. 글을 쓰거나 검색할 때 Backspace는 글자를 지웁니다.
 작성자 타임라인에서 Backspace를 누르면 이전 화면으로, 내 타임라인에서는 홈으로 돌아갑니다. 홈 목록에서는 아무 동작도 하지 않습니다.
@@ -230,4 +234,4 @@ Rust 패닉은 발생 파일과 줄 번호를, WebView2 프로세스 장애는 �
 
 ## 빌드와 검증
 
-Windows x64, Rust stable GNU, MinGW, .NET Framework 4의 64비트 C# 컴파일러와 WPF, WebView2 런타임 환경에서 .\build.ps1 을 실행한다. 형식 검사와 Clippy를 거쳐 `target\FacebookViewer-1.3.1-win-x64.zip`을 만들고 SHA-256 값을 출력한다. 버전은 Cargo.toml에서 읽는다. 기존 경로 `target\FacebookViewer.zip`에도 같은 파일을 복사한다. 기능 검증은 로그인된 실제 Facebook 타임라인에서 진행한다.
+Windows x64, Rust stable GNU, MinGW, .NET Framework 4의 64비트 C# 컴파일러와 WPF, WebView2 런타임 환경에서 .\build.ps1 을 실행한다. 형식 검사와 Clippy를 거쳐 `target\FacebookViewer-1.4.0-win-x64.zip`을 만들고 SHA-256 값을 출력한다. 버전은 Cargo.toml에서 읽는다. 기존 경로 `target\FacebookViewer.zip`에도 같은 파일을 복사한다. 기능 검증은 로그인된 실제 Facebook 타임라인에서 진행한다.
