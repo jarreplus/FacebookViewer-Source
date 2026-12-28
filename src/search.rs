@@ -167,6 +167,14 @@ impl App {
         let kind = self.search.kind;
         let types = kind.directory();
         let dir = !types.is_empty();
+        ShowWindow(
+            u.result_message,
+            if matches!(kind, Kind::People | Kind::Friends) {
+                SW_SHOW
+            } else {
+                SW_HIDE
+            },
+        );
         for h in [u.friends, u.pages, u.groups, u.search_submit] {
             ShowWindow(h, if dir { SW_HIDE } else { SW_SHOW });
         }
@@ -276,6 +284,15 @@ impl App {
             self.clear_search();
             if menu {
                 SetFocus(self.ui.menu);
+            }
+        }
+    }
+    pub unsafe fn result_message(&mut self) {
+        if matches!(self.search.kind, Kind::People | Kind::Friends) {
+            if let Some(person) = self.selected_person() {
+                self.message_contact(person);
+            } else {
+                self.ui.search_message(tr!(no_results));
             }
         }
     }
@@ -806,6 +823,7 @@ impl App {
                 }
                 crate::ui::tab(self.ui.search, focus);
             }
+            VK_RETURN if focus == self.ui.result_message => self.result_message(),
             VK_RETURN if focus == self.ui.search_close => self.search_back(),
             VK_RETURN if !list => self.submit_search(focus),
             VK_RETURN if list => {
@@ -824,6 +842,11 @@ impl App {
                     crate::pager::Trigger::Start => self.start_search(Request::More),
                     crate::pager::Trigger::Busy | crate::pager::Trigger::Exhausted => {}
                     crate::pager::Trigger::Ignore => return false,
+                }
+            }
+            VK_M if list && plain && matches!(self.search.kind, Kind::People | Kind::Friends) => {
+                if !repeat {
+                    self.result_message();
                 }
             }
             VK_W if list && plain => self.favorite_action(true),

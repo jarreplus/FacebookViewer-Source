@@ -206,6 +206,7 @@ pub struct Ui {
     pub prompt: HWND,
     pub info_button: HWND,
     pub result_web: HWND,
+    pub result_message: HWND,
     pub search: HWND,
     pub query: HWND,
     pub friends: HWND,
@@ -217,6 +218,8 @@ pub struct Ui {
     pub search_close: HWND,
     pub search_status: HWND,
     search_previous: HWND,
+    pub library: crate::library::Dialog,
+    pub messenger: crate::messenger::Dialog,
     pub favorites: HWND,
     pub favorite_list: ContentList,
     pub favorite_close: HWND,
@@ -288,7 +291,7 @@ impl Ui {
         };
         let main = window(tr!(facebook_viewer_home));
         let browser = window(tr!(facebook_web));
-        let dialog = |title: &str, width, height| {
+        let make_dialog = |title: &str, width, height, owner| {
             CreateWindowExW(
                 WS_EX_DLGMODALFRAME,
                 class.as_ptr(),
@@ -298,12 +301,13 @@ impl Ui {
                 CW_USEDEFAULT,
                 width,
                 height,
-                main,
+                owner,
                 null_mut(),
                 instance,
                 null(),
             )
         };
+        let dialog = |title: &str, w, h| make_dialog(title, w, h, main);
         let control = |owner, c: &str, name: &str, flags: u32| {
             let h = CreateWindowExW(
                 0,
@@ -416,6 +420,8 @@ impl Ui {
         });
         let info_button = category(tr!(info_button));
         let result_web = category(tr!(web_f6));
+        let result_message = category(tr!(ms_message_button));
+        MoveWindow(result_message, 358, 410, 202, 32, 1);
         MoveWindow(info_button, 16, 410, 150, 32, 1);
         MoveWindow(result_web, 180, 410, 165, 32, 1);
         let search_status = control(search, "Static", "", WS_VISIBLE);
@@ -596,7 +602,7 @@ impl Ui {
             0,
             wide(tr!(notifications)).as_ptr() as _,
         );
-        for label in [tr!(dir_friends), tr!(dir_groups)] {
+        for label in [tr!(dir_friends), tr!(dir_groups), tr!(ms_title)] {
             SendMessageW(menu, LB_ADDSTRING, 0, wide(label).as_ptr() as _);
         }
         SendMessageW(menu, LB_SETCURSEL, 0, 0);
@@ -614,6 +620,7 @@ impl Ui {
             prompt,
             info_button,
             result_web,
+            result_message,
             search,
             query,
             friends,
@@ -626,6 +633,14 @@ impl Ui {
             search_status,
             search_previous: list,
             favorites,
+            library: crate::library::Dialog::new(
+                make_dialog(tr!(pt_saved), 720, 520, null_mut()),
+                control,
+            ),
+            messenger: crate::messenger::Dialog::new(
+                make_dialog(tr!(ms_title), 720, 510, null_mut()),
+                control,
+            ),
             favorite_list,
             favorite_close,
             favorite_label,
@@ -888,12 +903,24 @@ impl Ui {
             });
         }
     }
-    pub unsafe fn author_section(&mut self, name: &str) {
+    pub unsafe fn author_section(&mut self, name: &str, memories: bool) {
         self.notifications = false;
         self.author_list = true;
-        let title = tr!(label_s_timeline, name);
+        let title = if memories {
+            tr!(memories).to_string()
+        } else {
+            tr!(label_s_timeline, name)
+        };
         self.timeline.name(&title);
-        SetWindowTextW(self.labels[0], wide(tr!(facebook_viewer_author)).as_ptr());
+        SetWindowTextW(
+            self.labels[0],
+            wide(if memories {
+                tr!(memories)
+            } else {
+                tr!(facebook_viewer_author)
+            })
+            .as_ptr(),
+        );
         SetWindowTextW(self.labels[2], wide(&title.replace('&', "&&")).as_ptr());
         SetWindowTextW(
             self.main,

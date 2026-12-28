@@ -6,14 +6,16 @@ const BADGE: &str = r#"(()=>{
  if(location.origin!=='https://www.facebook.com'||document.querySelector('input[type=password]'))return null;
  const header=document.querySelector('[role=banner],header');
  if(!header)return null;
+ const button=[...header.querySelectorAll('[role=button],button')].find(n=>n.getClientRects().length&&/^Messenger(?:$|[ ,，、])/i.test(n.getAttribute('aria-label')||''));
+ const chats=button?Number(((button.getAttribute('aria-label')+' '+button.innerText).match(/\d+/)||['0'])[0]):null;
  for(const b of header.querySelectorAll('[aria-label]')){
   const label=b.getAttribute('aria-label').trim();
   if(!b.getClientRects().length || !/^(알림|Notifications?|通知|お知らせ)(?:[,，\s、:：]|$)/i.test(label))continue;
   const n=label.match(/\d+/);
-  if(n)return Number(n[0]);
+  if(n)return [Number(n[0]),chats];
   if(/^(알림|Notifications?|通知|お知らせ)$/i.test(label)){
    const value=b.innerText?.trim().match(/^(\d+)\+?$/);
-   return value?Number(value[1]):0;
+   return [value?Number(value[1]):0,chats];
   }
  }
  return null;
@@ -24,8 +26,8 @@ const BADGE: &str = r#"(()=>{
 pub struct Options {
     minutes: u32,
     startup: bool,
-    sound: bool,
-    voice: bool,
+    pub(super) sound: bool,
+    pub(super) voice: bool,
 }
 impl Default for Options {
     fn default() -> Self {
@@ -37,11 +39,13 @@ impl Default for Options {
         }
     }
 }
+type Counts = (u32, Option<u32>);
 pub struct Watcher {
+    chats: Option<u32>,
     pub options: Options,
     next: Instant,
     last: Option<u32>,
-    pending: Option<(Instant, Receiver<Option<u32>>)>,
+    pending: Option<(Instant, Receiver<Option<Counts>>)>,
     manual: bool,
     first: bool,
     retry_zero: bool,
@@ -56,6 +60,7 @@ impl Watcher {
             options,
             next: Instant::now(),
             last: None,
+            chats: None,
             pending: None,
             manual: false,
             first: true,
@@ -156,6 +161,7 @@ impl App {
         if w.options.minutes != minutes {
             w.next = Instant::now();
             w.last = None;
+            w.chats = None;
             w.pending = None;
             w.failures = 0;
         }
@@ -207,7 +213,7 @@ impl App {
             _ => None,
         };
         w.manual = false;
-        let Some(count) = value else {
+        let Some((count, chats)) = value else {
             w.failures = w.failures.saturating_add(1);
             w.next = Instant::now()
                 + Duration::from_secs(if w.failures < 4 {
@@ -238,15 +244,29 @@ impl App {
         w.failures = 0;
         w.next = Instant::now() + Duration::from_secs(60 * o.minutes as u64);
         let increased = w.last.replace(count).is_some_and(|old| count > old) && o.minutes > 0;
-        let ring = (first && count > 0 && o.startup) || (increased && o.sound);
+        let new_chat =
+            chats.is_some_and(|v| w.chats.replace(v).is_some_and(|old| v > old)) && o.minutes > 0;
+        let ring = (first && (count > 0 || chats.unwrap_or_default() > 0) && o.startup)
+            || ((increased || new_chat) && o.sound);
         trace!("알림 수 확인 수={count} 시작={first} 증가={increased} 수동={manual} 종요청={ring} 경과ms={}",start.elapsed().as_millis());
-        if ring {
+        if ring && (!new_chat || increased || first) {
             self.play("notification.wav");
+        }
+        if new_chat && o.sound {
+            self.play("message-in.wav");
         }
         if manual {
             alert(self.ui.main, &tr!(na_unread, count));
-        } else if increased && o.voice && self.ui.voice_enabled {
-            self.ui.announce(&tr!(na_new, count), true);
+        } else if (increased || new_chat) && o.voice && self.ui.voice_enabled {
+            let mut msg = if increased {
+                tr!(na_new, count)
+            } else {
+                String::new()
+            };
+            if new_chat {
+                msg.push_str(tr!(ms_new));
+            }
+            self.ui.announce(&msg, true);
         }
     }
 }

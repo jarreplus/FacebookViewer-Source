@@ -1,4 +1,5 @@
 use super::*;
+
 impl App {
     pub(super) fn author_url(&self) -> &str {
         self.author.as_ref().map_or("", |a| a.url.as_str())
@@ -157,7 +158,10 @@ impl App {
             self.resume_search();
             return;
         }
-        let nested = self.search.suspended() || self.author_url().contains("/groups/");
+        let nested = url == MEMORIES
+            || self.author_url() == MEMORIES
+            || self.search.suspended()
+            || self.author_url().contains("/groups/");
         if let Some(author) = self.author.as_mut().filter(|_| !nested) {
             author.filter = Default::default();
             author.url = url;
@@ -196,9 +200,10 @@ impl App {
         }
         trace!("작성자 타임라인 열기");
         self.ui.relabel(&[], 0, self.preview);
-        self.ui.author_section(&name);
+        let memories = self.author_url() == MEMORIES;
+        self.ui.author_section(&name, memories);
         SetFocus(self.ui.list);
-        self.begin(false);
+        self.begin_timeline(false, memories.then_some(tr!(memories)));
     }
     pub(super) unsafe fn close_author(&mut self) {
         let Some(author) = self.author.take() else {
@@ -221,7 +226,7 @@ impl App {
             return;
         }
         if let Some(a) = &self.author {
-            self.ui.author_section(&a.name);
+            self.ui.author_section(&a.name, a.url == MEMORIES);
         } else {
             self.ui.section(self.mine);
         }

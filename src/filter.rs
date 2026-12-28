@@ -250,6 +250,10 @@ impl App {
         }
     }
     pub unsafe fn open_filter(&mut self) {
+        if self.author_url() == crate::MEMORIES {
+            self.ui.announce(tr!(mem_no_filter), true);
+            return;
+        }
         if self
             .author_url()
             .starts_with("https://www.facebook.com/groups/")

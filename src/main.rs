@@ -21,8 +21,10 @@ mod filter;
 mod info;
 mod installation;
 mod keyboard;
+mod library;
 mod links;
 mod loading;
+mod messenger;
 mod navigation;
 mod notices;
 mod pager;
@@ -107,6 +109,8 @@ struct App {
     watcher: watcher::Watcher,
     info: Option<info::Session>,
     search: search::Search,
+    library: Option<library::Session>,
+    messenger: Option<messenger::Session>,
     favorites: Option<Favorites>,
     author: Option<AuthorTimeline>,
     ui: Ui,
@@ -147,9 +151,13 @@ struct App {
     left_feed: bool,
     restoring: bool,
 }
+const MEMORIES: &str = "https://www.facebook.com/onthisday";
+
 impl App {
     fn section(&self) -> &'static str {
-        if self.author.is_some() {
+        if self.author_url() == MEMORIES {
+            tr!(memories)
+        } else if self.author.is_some() {
             tr!(author)
         } else if self.ui.notifications {
             tr!(notifications)
@@ -166,7 +174,9 @@ impl App {
         self.play("back.wav");
     }
     unsafe fn timeline_blocked(&self) -> bool {
-        self.removal.is_some()
+        self.library.is_some()
+            || self.messenger.is_some()
+            || self.removal.is_some()
             || self.account_check.is_some()
             || self.translation.active()
             || self.tools.active()
@@ -211,6 +221,10 @@ impl App {
             self.poll_removal();
         } else if self.account_check.is_some() {
             self.poll_account();
+        } else if self.library.is_some() {
+            self.poll_library();
+        } else if self.messenger.is_some() {
+            self.poll_messenger();
         } else if self.info.is_some() {
             self.poll_info();
         } else if self.composer.is_some() {
@@ -271,6 +285,8 @@ unsafe fn run() -> Result<i32, Box<dyn std::error::Error>> {
         watcher: watcher::Watcher::new(config.alerts),
         info: None,
         search: Default::default(),
+        library: None,
+        messenger: None,
         favorites: None,
         author: None,
         next_index: None,

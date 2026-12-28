@@ -14,6 +14,9 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
             _ => {}
         }
         let main = app.ui.main;
+        if app.library_event(&msg) || app.messenger_event(&msg) {
+            continue;
+        }
         if app.translation_message(&msg) || app.post_tool_message(&msg) {
             continue;
         }
@@ -130,6 +133,10 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
                         || msg.lParam == app.ui.result_web as isize =>
                 {
                     app.result_info(msg.lParam == app.ui.result_web as isize);
+                    continue;
+                }
+                DISMISS if msg.lParam == app.ui.result_message as isize => {
+                    app.result_message();
                     continue;
                 }
                 DISMISS if msg.lParam == app.ui.search_close as isize => {

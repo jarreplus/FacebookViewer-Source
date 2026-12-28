@@ -3,13 +3,13 @@ An unofficial keyboard and screen reader client. Microsoft Edge WebView2 Runtime
 Run the setup EXE, then open Facebook Viewer from Start. To move an existing session, close the portable viewer and select the folder containing ViewerData on the same drive during setup.
 %LOCALAPPDATA%\FacebookViewer\ViewerData
 For portable mode, close the viewer and save a single line containing yes in portable.ini beside facebook-viewer.exe. Restart to use ViewerData and logs beside the executable. Use no or remove portable.ini to return to the installed profile. Profiles are not copied automatically.
-Install updates without uninstalling. Uninstall tries to sign out of Facebook first. If verification fails, you can cancel or remove local data only. Saved articles remain in Documents under Facebook Viewer\Scrap. Delete that folder manually if no longer needed.
+Install updates without uninstalling. After updating an existing installation, select Finish to open the release notes in Windows Notepad. New and silent installations skip this step.  Uninstall tries to sign out of Facebook first. If verification fails, you can cancel or remove local data only. Saved articles remain in Documents under Facebook Viewer\Scrap. Delete that folder manually if no longer needed.
 Run facebook-viewer.exe. Sign in on Facebook and close the web window when done.
 Use the arrow keys to browse. Enter opens a post and Backspace or Esc returns to the list. Press F1 for keyboard help.
 Backspace returns from an author’s timeline to the previous screen and from My timeline to Home. It does nothing on the Home list.
 Backspace closes the links list and returns to the post or comment. From an article opened with D it returns to links. From an article opened with the period key it returns to the post.
 
-Language in version 1.10.1
+Language in version 1.18.0
 From the timeline press F3, then Tab past Clear cache. Select a language with the arrow keys. Restart the viewer.
 Windows default follows your Windows display language at startup. Options are Korean, English, Simplified Chinese and Japanese. Other languages fall back to English.
 This setting applies to the viewer and F1 help. Facebook pages and posts keep their own language.
@@ -17,3 +17,19 @@ This setting applies to the viewer and F1 help. Facebook pages and posts keep th
 Privacy
 Keep ViewerData private. It contains login sessions and settings. Never share your working folder or diagnostic.log.
 AI drafts send the source post or comment to ChatGPT. Review drafts before sending.
+
+Messenger
+
+M in people results or friends opens the chat in the viewer when available, otherwise on Facebook. In the viewer, Enter reads a message, B starts a reply, and R lists reactions. Enter sends the reply or applies the reaction. Esc cancels. Ctrl+F searches loaded messages. F3 and Shift+F3 find the next and previous match. L lists links, Enter opens and D reads.
+Ctrl+M opens chats from the timeline. U moves to the next chat marked unread. Press Up at the first message to request older messages. Ctrl+C copies the selected item. Esc from chats returns to the timeline.
+In the message list, Shift+F10, the Menu key, F2 and Delete open available message actions. Review edits, removal or unsending on Facebook. Alt+F4 closes the web window.
+Choose Messenger at the end of the menu and press Tab or Enter. Shift+Tab to filter loaded chats, then Enter to return to the list. Opening a chat with Enter may mark it as read. Use Up to read earlier messages. F4 reports status and F5 refreshes. F6 opens Facebook for history recovery. Tab and Shift+Tab switch between messages and the input field. Check the recipient. Enter sends and Ctrl+Enter inserts a line break. Incoming and outgoing messages have different sounds. Close the web window with Alt+F4. Esc or Backspace in the list goes back. Unread chat count increases use the notification settings in F3.
+
+Group posts, saved items and drafts
+
+Press Y in the timeline or choose Memories from Shift+F10. Use the arrow keys to browse today's memories in Facebook order. Enter reads a post, F5 refreshes and F6 opens Facebook. From the list, Esc or Backspace returns to your previous post.
+Use the usual timeline keys. C lists comments, N writes a comment, R opens reactions, L opens links, and A or S clips the post. Press Shift+F10 then E to edit your own post or R to share, when Facebook allows it.
+
+Ctrl+L filters loaded group posts by author, your posts or links. Enter moves to the post.
+Ctrl+Shift+S opens Saved. Use Ctrl+F to search either list and Tab to choose a category. In Saved, Enter opens the item, F6 opens more options, Ctrl+Enter opens collections, F5 refreshes and Down on the last item requests more.
+Use Shift+F10 on a post to draft a share or edit your own post. Ctrl+Enter transfers the draft to Facebook. Review and submit it there. If the editor is unavailable, continue on Facebook.

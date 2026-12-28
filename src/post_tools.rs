@@ -18,6 +18,7 @@ struct Job {
     permalink: bool,
     revealed: bool,
     menu: bool,
+    compose: bool,
     rx: Option<Receiver<Option<String>>>,
 }
 impl Tools {
@@ -34,6 +35,15 @@ pub struct Finder {
     clip: HWND,
 }
 impl Finder {
+    pub(super) unsafe fn copy(&self, value: &str) -> bool {
+        let h = self.clip;
+        let before = GetClipboardSequenceNumber();
+        SetWindowTextW(h, wide(value).as_ptr());
+        SendMessageW(h, EM_SETSEL, 0, -1);
+        SendMessageW(h, WM_COPY, 0, 0);
+        SetWindowTextW(h, wide("").as_ptr());
+        GetClipboardSequenceNumber() != before
+    }
     pub unsafe fn clear(&self) {
         SetWindowTextW(self.input, wide("").as_ptr());
     }
@@ -135,6 +145,12 @@ impl App {
                 item(6, 'H', tr!(pt_hide), "");
                 item(7, 'U', tr!(pt_follow), "");
             }
+        }
+        if !self.ui.detail && self.author_url().contains("/groups/") {
+            item(14, 'B', tr!(lib_group), "Ctrl+L");
+        }
+        if self.author_url() != MEMORIES {
+            item(15, 'Y', tr!(memories), "Y");
         }
         item(8, 'L', tr!(pt_saved), "Ctrl+Shift+S");
         if !self.ui.detail {
@@ -239,6 +255,8 @@ impl App {
                 }
                 self.post_popup(h)
             }
+            VK_Y if list && !ctrl && !shift => 15,
+            VK_L if list && ctrl && !shift && self.author_url().contains("/groups/") => 14,
             VK_T if post && !ctrl && !shift => 13,
             VK_F if list && ctrl && !shift => 9,
             VK_G if list && ctrl => {
@@ -258,7 +276,7 @@ impl App {
     }
     // A Facebook editor can block navigation even after its host window closes.
     // Keep the reading page alive and discard the task controller on return.
-    unsafe fn open_task_page(&mut self, url: &str) -> bool {
+    pub(super) unsafe fn open_task_page(&mut self, url: &str) -> bool {
         if self.tools.previous.is_some() || !url.starts_with("https://www.facebook.com/") {
             return false;
         }
@@ -300,14 +318,26 @@ impl App {
                 self.read_badge();
                 return;
             }
-            8 => {
-                self.next_index = None;
-                self.cancel_expansion();
-                if self.open_task_page("https://www.facebook.com/saved/") {
-                    self.show_browser(web_title());
+            15 => {
+                if self.author_url() == MEMORIES {
+                    self.begin_timeline(false, Some(tr!(memories)));
                 } else {
-                    self.ui.error(tr!(pt_missing));
+                    self.visit_author(Favorite {
+                        name: tr!(memories).into(),
+                        url: MEMORIES.into(),
+                    });
                 }
+                return;
+            }
+            8 | 14 => {
+                self.open_library(
+                    if cmd == 8 {
+                        library::Mode::Saved
+                    } else {
+                        library::Mode::Group
+                    },
+                    String::new(),
+                );
                 return;
             }
             _ => {}
@@ -316,18 +346,10 @@ impl App {
             return;
         };
         if cmd == 1 {
-            let h = self.ui.finder.clip;
-            if post.url.starts_with("https://www.facebook.com/") {
-                let before = GetClipboardSequenceNumber();
-                SetWindowTextW(h, wide(&post.url).as_ptr());
-                SendMessageW(h, EM_SETSEL, 0, -1);
-                SendMessageW(h, WM_COPY, 0, 0);
-                SetWindowTextW(h, wide("").as_ptr());
-                if GetClipboardSequenceNumber() != before {
-                    trace!("게시물 작업 주소 복사 성공");
-                    self.ui.announce(tr!(pt_copied), self.ui.voice_enabled);
-                    return;
-                }
+            if post.url.starts_with("https://www.facebook.com/") && self.ui.finder.copy(&post.url) {
+                trace!("게시물 작업 주소 복사 성공");
+                self.ui.announce(tr!(pt_copied), self.ui.voice_enabled);
+                return;
             }
             self.ui.error(tr!(pt_missing));
             return;
@@ -356,6 +378,7 @@ impl App {
             permalink,
             revealed: false,
             menu: false,
+            compose: false,
             rx: None,
         });
         self.cancel_expansion();
@@ -378,7 +401,7 @@ impl App {
                 _ => "failed".into(),
             }
         } else {
-            let q = serde_json::json!({"action":j.action,"revealed":j.revealed,"menu":j.menu,"permalink":j.permalink,"card":j.post.card,"url":j.post.url,"author":j.post.author_url});
+            let q = serde_json::json!({"action":j.action,"compose":j.compose,"revealed":j.revealed,"menu":j.menu,"permalink":j.permalink,"card":j.post.card,"url":j.post.url,"author":j.post.author_url});
             let js = format!(
                 "({})({q},{})",
                 include_str!("post_tools.js"),
@@ -391,7 +414,27 @@ impl App {
             }
             "failed".into()
         };
+        if j.compose {
+            if let Some(original) = result.strip_prefix("draft:") {
+                trace!("게시물 문안 준비 종류={}", j.action);
+                self.open_library(
+                    if j.action == "share" {
+                        library::Mode::Share
+                    } else {
+                        library::Mode::Edit
+                    },
+                    original.to_owned(),
+                );
+                return;
+            }
+        }
         match result.as_str() {
+            "compose" => j.compose = true,
+            "manual" => {
+                trace!("게시물 문안 웹 편집 전환 종류={}", j.action);
+                self.show_browser(web_title());
+                return;
+            }
             "wait" => {}
             "menu" => j.menu = true,
             "revealed" => j.revealed = true,

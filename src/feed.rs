@@ -74,12 +74,31 @@ impl Post {
         .join(", ")
     }
     pub fn label(&self, preview: bool) -> String {
-        let mut body = self.body.split_whitespace().collect::<Vec<_>>().join(" ");
-        if preview {
-            if let Some((end, _)) = body.char_indices().nth(90) {
-                body.truncate(end);
+        // Limit preview work even when a full article is already in memory.
+        let mut body = String::with_capacity(if preview { 256 } else { self.body.len() });
+        let mut remaining = 90usize;
+        for word in self.body.split_whitespace() {
+            let sep = usize::from(!body.is_empty());
+            if preview && remaining <= sep {
+                if remaining == 1 {
+                    body.push(' ');
+                }
                 body.push('…');
+                break;
             }
+            if sep != 0 {
+                body.push(' ');
+            }
+            if preview {
+                remaining -= sep;
+                if let Some((end, _)) = word.char_indices().nth(remaining) {
+                    body.push_str(&word[..end]);
+                    body.push('…');
+                    break;
+                }
+                remaining -= word.chars().count();
+            }
+            body.push_str(word);
         }
         let mine = if self.reacted.is_empty() {
             String::new()

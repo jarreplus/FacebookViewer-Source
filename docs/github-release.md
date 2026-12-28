@@ -1,8 +1,58 @@
-# Facebook Viewer 1.10.1 · Windows x64
+# Facebook Viewer 1.18.0 · Windows x64
 
-[Windows 64비트 설치 파일 다운로드 · Download installer](https://github.com/jarreplus/FacebookViewer/releases/download/v1.10.1/FacebookViewer-1.10.1-Setup-x64.exe) · [Source v1.10.1](https://github.com/jarreplus/FacebookViewer-Source/tree/v1.10.1)
+[Windows 64비트 설치 파일 다운로드 · Download installer](https://github.com/jarreplus/FacebookViewer/releases/download/v1.18.0/FacebookViewer-1.18.0-Setup-x64.exe) · [Source v1.18.0](https://github.com/jarreplus/FacebookViewer-Source/tree/v1.18.0)
 
 ## 한국어
+
+### 주요 변경 사항 · 1.18.0
+
+기존 설치를 업데이트하고 마침을 누르면 Windows 메모장에서 04 릴리스 노트.txt가 자동으로 열립니다. 처음 설치하거나 무인 설치할 때는 열리지 않습니다.
+
+### 1.17.1
+
+Y 또는 게시물 메뉴로 과거의 오늘을 열면 음성 안내를 꺼 둔 경우에도 화면 이름을 한 번 읽도록 수정했습니다. 다음 게시물을 불러올 때는 반복하지 않습니다.
+
+### 1.17.0
+
+타임라인 목록에서 Y 또는 Shift+F10 메뉴의 ‘과거의 오늘’을 선택합니다. Facebook에서 오늘 보여 주는 추억을 순서대로 읽습니다. 게시 연도가 확인되면 몇 년 전인지도 표시합니다. 위아래 화살표로 이동하고 Enter로 전문을 엽니다. 목록에서 F5는 새로 고침, F6은 Facebook 화면입니다. Esc나 Backspace로 이전 목록의 읽던 글에 돌아갑니다.
+일반 타임라인과 같은 키를 사용합니다. C는 댓글 목록, N은 댓글 작성, R은 공감, L은 링크, A와 S는 스크랩입니다. 내 글은 Shift+F10 다음 E로 수정하고, 공유는 Shift+F10 다음 R로 시작합니다. Facebook에서 허용한 작업만 가능합니다.
+
+### 1.16.0
+
+메시지 목록에서 Shift+F10이나 메뉴 키로 메시지 관리를 엽니다. F2와 Delete도 같은 메뉴를 엽니다. Facebook에서 허용한 수정, 삭제 또는 전송 취소 항목을 선택하고 웹 화면에서 최종 확인하세요. Esc로 목록에 돌아가고 웹 화면은 Alt+F4로 닫습니다.
+
+그룹 타임라인에서 Ctrl+L을 누르면 이미 불러온 글을 전체, 내 게시물, 선택했던 작성자, 링크로 분류할 수 있습니다. Enter로 해당 글에 이동합니다.
+
+Ctrl+Shift+S 또는 게시물 메뉴의 L로 Facebook 저장 목록을 엽니다. 두 목록에서 Ctrl+F로 검색하고 Tab으로 분류를 선택합니다. 저장 목록에서 Enter는 원문 또는 링크 목록, F6은 더 보기, Ctrl+Enter는 컬렉션 추가 화면입니다. F5로 새로 고치고 마지막 항목에서 아래 화살표로 다음 항목을 요청합니다.
+
+게시물에서 Shift+F10으로 공유 글 작성이나 내 게시물 수정을 선택합니다. Ctrl+Enter로 문안을 Facebook에 옮긴 뒤 대상과 내용을 확인하고 직접 공유하거나 저장하세요. 링크나 태그 등 서식이 있거나 편집창을 확인할 수 없으면 웹 화면에서 이어서 작업합니다.
+
+### 메신저
+
+사람 검색 결과나 친구 목록에서 M을 누르거나 Tab으로 메시지 작성 버튼을 선택하면 선택한 프로필의 대화를 뷰어에서 엽니다. Esc로 원래 목록에 돌아갑니다. 대화 주소를 확인할 수 없으면 Facebook 화면으로 연결하며 이때는 Alt+F4로 닫습니다.
+메시지 목록에서 Enter로 전문을 읽고 Ctrl+A와 Ctrl+C로 복사합니다. Ctrl+F로 불러온 메시지를 찾고 F3과 Shift+F3으로 다음과 이전 일치 항목으로 이동합니다.
+B는 뷰어의 답장 입력창을 엽니다. Enter는 답장 전송, Ctrl+Enter는 줄바꿈, Esc는 답장 취소입니다. 일반 메시지를 작성 중이면 먼저 작성을 마치세요.
+R은 현재 메시지의 공감 목록을 엽니다. 방향키로 고른 뒤 Enter로 적용합니다. 이미 선택된 공감은 취소로 표시합니다. Esc는 변경 없이 닫습니다. Facebook 화면은 F6으로 열 수 있습니다.
+Facebook에서 구분할 수 있는 사진, 동영상, 음성 메시지와 첨부 파일은 종류를 표시합니다.
+메시지에서 L을 누르면 링크 목록이 열립니다. Enter로 열고 D로 본문을 읽습니다. Esc로 메시지 목록에 돌아갑니다.
+타임라인에서 Ctrl+M을 누르면 메신저 대화 목록이 열립니다. Facebook이 읽지 않음으로 표시한 첫 대화에 맞춰지고 U로 다음 읽지 않은 대화를 찾습니다. Enter를 누르면 선택한 대화가 열립니다.
+메시지 목록의 첫 항목에서 위 방향키를 누르면 이전 기록을 한 번 요청합니다. 추가되면 바로 앞 메시지로 이동합니다. Ctrl+C로 선택한 항목을 복사합니다. Ctrl+M으로 열었으면 대화 목록에서 Esc로 원래 타임라인으로 돌아갑니다.
+메뉴 마지막의 메신저에서 Tab 또는 Enter를 누르세요. 메뉴를 지나갈 때는 대화를 열지 않습니다.
+
+위아래 방향키로 대화를 찾거나 Ctrl+F 또는 Shift+Tab으로 검색 편집창에 이동하세요. 불러온 대화에서 이름이나 미리보기 일부를 입력하고 Enter를 누르면 결과 목록으로 이동합니다.
+
+대화에서 Enter를 누르면 읽음으로 표시될 수 있습니다. 메시지 목록은 마지막 항목에서 시작합니다. 위 방향키로 이전 내용을 읽으세요.
+
+F4는 상태 확인, F5는 새로 고침, F6은 Facebook 웹 화면입니다. 웹 화면은 Alt+F4로 닫습니다.
+Tab과 Shift+Tab으로 메시지 목록과 메시지 입력 편집창을 오갑니다. N은 목록에서 입력창으로 이동합니다.
+
+입력창에서는 Enter로 전송하고 Ctrl+Enter로 줄을 바꿉니다. 받는 사람을 먼저 확인하세요. 전송 여부가 불확실하면 다시 보내기 전에 F6으로 확인하세요.
+
+새 메시지를 받거나 보낸 메시지가 대화에 표시되면 서로 다른 효과음이 납니다. F3에서 소리 출력을 끄면 두 소리도 꺼집니다.
+
+기록 복원이나 PIN 입력은 Facebook 공식 화면에서만 진행하세요. Esc나 목록에서 Backspace를 누르면 대화 목록으로, 한 번 더 누르면 메뉴로 돌아갑니다.
+
+Facebook이 화면에 불러온 범위에서 읽습니다. 열어 둔 대화는 약 2초마다 새 메시지를 확인합니다. 수신 알림은 F3의 새 알림 소리와 음성 안내 설정을 따릅니다. 타임라인에서는 설정한 주기로 Facebook 상단의 읽지 않은 대화 수를 확인합니다. 이 수가 늘지 않으면 추가 메시지를 구별할 수 없습니다.
 
 ### 1.6.0에서 업데이트하시는 분께
 
@@ -45,7 +95,7 @@ F3을 누른 뒤 소리 출력 항목에서 Tab을 한 번 누르면 ‘소리 �
 - 스크린 리더에서 조합키를 사용하는 경우 목록에서 메뉴를 연 뒤 C로 주소 복사, L로 저장 목록, N으로 알림 수 확인, F로 찾기, G로 다음 찾기, P로 이전 찾기를 실행할 수 있습니다.
 - 공유할 때는 Facebook에서 글을 덧붙이고 대상을 확인하세요. 내 글로 확인되면 수정과 공개 범위 변경도 선택할 수 있습니다.
 - 저장과 저장 취소, 숨기기, 팔로우 관리는 웹 화면에서 선택된 항목을 확인하고 직접 실행하세요. 표시되는 작업은 게시물마다 다릅니다. Alt+F4로 돌아온 뒤 F5로 갱신합니다.
-- Ctrl+Shift+S는 Facebook 저장 목록을 엽니다. PC에 저장하는 A, S 스크랩과 별개입니다.
+- Facebook 저장 목록은 PC에 저장하는 A, S 스크랩과 별개입니다.
 - Ctrl+Shift+C는 원문 주소를 복사합니다. 전문에서 Ctrl+C는 선택한 내용을 복사합니다.
 - 목록에서 Ctrl+F로 불러온 작성자와 본문을 찾습니다. 미리보기에서는 아직 받지 않은 부분을 검색하지 않습니다.
 - Enter는 다음, Shift+Enter는 이전 결과로 이동합니다. 목록에서 Ctrl+G와 Ctrl+Shift+G로 반복하며 끝에 도달하면 순환합니다.
@@ -89,7 +139,7 @@ F3을 누른 뒤 소리 출력 항목에서 Tab을 한 번 누르면 ‘소리 �
 
 ### 기본 설치와 업데이트
 
-Windows 64비트 설치 파일 FacebookViewer-1.10.1-Setup-x64.exe 하나로 배포합니다. 설치 후 시작 메뉴나 바탕 화면에서 Facebook Viewer를 실행하세요. 업데이트할 때는 뷰어를 닫고 기존 설치를 제거하지 않은 채 새 설치 파일을 실행하세요.
+Windows 64비트 설치 파일 FacebookViewer-1.18.0-Setup-x64.exe 하나로 배포합니다. 설치 후 시작 메뉴나 바탕 화면에서 Facebook Viewer를 실행하세요. 업데이트할 때는 뷰어를 닫고 기존 설치를 제거하지 않은 채 새 설치 파일을 실행하세요.
 
 기본 모드에서는 로그인 정보, 설정과 즐겨찾기를 %LOCALAPPDATA%\FacebookViewer\ViewerData에 저장합니다. 이전 포터블 버전에서 옮기려면 뷰어를 닫고 설치 중 데이터 이전 질문에 ‘예’를 선택하세요. ViewerData가 들어 있는 기존 프로그램 폴더를 지정하면 됩니다. 같은 드라이브에서만 이동하며 기존 데이터를 덮어쓰지 않습니다.
 
@@ -106,6 +156,35 @@ Windows 64비트 설치 파일 FacebookViewer-1.10.1-Setup-x64.exe 하나로 배
 로그아웃을 확인하지 못하면 이 PC의 데이터만 지우고 계속할지 묻습니다. 제거하면 설정, 캐시, 즐겨찾기와 진단 로그도 삭제됩니다. 문서 폴더의 스크랩은 보존됩니다. 필요하지 않으면 Facebook Viewer\Scrap 폴더를 직접 삭제하세요.
 
 ## English
+
+### What’s new · 1.18.0
+
+After updating an existing installation, select Finish to open the release notes in Windows Notepad. New and silent installations skip this step.
+
+### 1.17.1
+
+Opening Memories with Y or the post menu announces its name once, even with voice hints off.
+
+### 1.17.0
+
+Press Y in the timeline or choose Memories from Shift+F10. Use the arrow keys to browse today's memories in Facebook order. Enter reads a post, F5 refreshes and F6 opens Facebook. From the list, Esc or Backspace returns to your previous post.
+Use the usual timeline keys. C lists comments, N writes a comment, R opens reactions, L opens links, and A or S clips the post. Press Shift+F10 then E to edit your own post or R to share, when Facebook allows it.
+
+### 1.16.0
+
+In the message list, Shift+F10, the Menu key, F2 and Delete open available message actions. Review edits, removal or unsending on Facebook. Alt+F4 closes the web window.
+
+Ctrl+L filters loaded group posts by author, your posts or links. Enter moves to the post.
+
+Ctrl+Shift+S opens Saved. Use Ctrl+F to search either list and Tab to choose a category. In Saved, Enter opens the item, F6 opens more options, Ctrl+Enter opens collections, F5 refreshes and Down on the last item requests more.
+
+Use Shift+F10 on a post to draft a share or edit your own post. Ctrl+Enter transfers the draft to Facebook. Review and submit it there. If the editor is unavailable, continue on Facebook.
+
+### Messenger
+
+M in people results or friends opens the chat in the viewer when available, otherwise on Facebook. In the viewer, Enter reads a message, B starts a reply, and R lists reactions. Enter sends the reply or applies the reaction. Esc cancels. Ctrl+F searches loaded messages. F3 and Shift+F3 find the next and previous match. L lists links, Enter opens and D reads.
+Ctrl+M opens chats from the timeline. U moves to the next chat marked unread. Press Up at the first message to request older messages. Ctrl+C copies the selected item. Esc from chats returns to the timeline.
+Choose Messenger at the end of the menu and press Tab or Enter. Shift+Tab to filter loaded chats, then Enter to return to the list. Opening a chat with Enter may mark it as read. Use Up to read earlier messages. F4 reports status and F5 refreshes. F6 opens Facebook for history recovery. Tab and Shift+Tab switch between messages and the input field. Check the recipient. Enter sends and Ctrl+Enter inserts a line break. Incoming and outgoing messages have different sounds. Close the web window with Alt+F4. Esc or Backspace in the list goes back. Unread chat count increases use the notification settings in F3.
 
 ### Updating from 1.6.0
 
@@ -155,6 +234,35 @@ Install updates without uninstalling. Uninstall tries to sign out of Facebook fi
 
 ## 简体中文
 
+### 更新内容 · 1.18.0
+
+更新现有版本后，选择“完成”即可在 Windows 记事本中自动打开发行说明。首次安装和静默安装时不会打开。
+
+### 1.17.1
+
+按 Y 或通过帖子菜单打开“那年今日”时，即使关闭语音提示，也会朗读一次页面名称。
+
+### 1.17.0
+
+在时间线按 Y，或按 Shift+F10 选择“那年今日”。用上下箭头按 Facebook 的顺序浏览今天的回忆。按回车阅读全文，F5 刷新，F6 打开 Facebook。在列表中按 Esc 或退格键返回原来阅读的帖子。
+与时间线使用相同的按键。C 查看评论，N 写评论，R 选择表情，L 查看链接，A 或 S 保存到本地。Facebook 允许时，按 Shift+F10 后按 E 编辑自己的帖子或按 R 分享。
+
+### 1.16.0
+
+在消息列表按 Shift+F10、菜单键、F2 或 Delete 查看可用操作。在 Facebook 中确认编辑、删除或撤回，按 Alt+F4 关闭网页。
+
+在小组按 Ctrl+L，按作者、自己的帖子或链接筛选已加载的帖子。按回车定位到帖子。
+
+Ctrl+Shift+S 打开收藏列表。两个列表都可用 Ctrl+F 搜索，用 Tab 选择分类。在收藏列表，回车打开原文，F6 打开更多选项，Ctrl+Enter 打开加入合集窗口，F5 刷新，在最后一项按下箭头加载更多。
+
+在帖子上按 Shift+F10 编写分享内容或编辑自己的帖子。Ctrl+Enter 将草稿转到 Facebook，请检查后手动提交。无法识别编辑框时请在网页上继续。
+
+### Messenger
+
+在用户搜索结果或好友列表中按 M 打开聊天，必要时转到 Facebook。在查看器中按回车阅读消息，B 回复，R 选择表情。回车发送或应用，Esc 取消。Ctrl+F 搜索已加载消息，F3 和 Shift+F3 查找下一条和上一条。L 列出链接，回车打开，D 阅读。
+在时间线上按 Ctrl+M 打开聊天，U 跳到下一个标记为未读的聊天。在第一条消息按上箭头加载更早的消息。Ctrl+C 复制所选项。按 Esc 从聊天列表返回时间线。
+在菜单末尾选择 Messenger，按 Tab 或回车。Shift+Tab 筛选已加载的聊天，按回车返回列表。按回车打开聊天可能会标为已读。向上键阅读较早消息。F4 查看状态，F5 刷新，F6 在 Facebook 中恢复记录。Tab 和 Shift+Tab 在消息列表和输入框间切换。确认收件人后按回车发送，Ctrl+回车换行。收发消息使用不同的提示音。Alt+F4 关闭网页。列表中按 Esc 或退格键返回。未读聊天数增加时按 F3 中的通知设置提醒。
+
 ### 从 1.6.0 更新
 
 关闭程序后直接运行安装包，无需卸载。已安装时请选择“更新”。自定义音效会保留。
@@ -201,6 +309,35 @@ Install updates without uninstalling. Uninstall tries to sign out of Facebook fi
 请直接安装更新，无需先卸载。卸载时会先尝试退出 Facebook。无法确认时可取消或仅删除本机数据。文档中的 Facebook Viewer\Scrap 将保留。如不需要，请手动删除该文件夹。
 
 ## 日本語
+
+### 主な変更点 · 1.18.0
+
+既存のインストールを更新して「完了」を押すと、Windows のメモ帳でリリースノートが開きます。初回インストールとサイレントインストールでは開きません。
+
+### 1.17.1
+
+Y または投稿メニューから「過去のこの日」を開くと、音声案内がオフでも画面名を一度読み上げます。
+
+### 1.17.0
+
+タイムラインで Y を押すか、Shift+F10 で「過去のこの日」を選びます。上下矢印で Facebook が今日表示する思い出を順番に読みます。Enter で全文、F5 で更新、F6 で Facebook を開きます。一覧で Esc または Backspace を押すと元の投稿に戻ります。
+タイムラインと同じキーを使います。C でコメント一覧、N でコメント作成、R でリアクション、L でリンク、A または S でスクラップします。Facebook で可能な場合は Shift+F10 の後に E で自分の投稿を編集、R でシェアします。
+
+### 1.16.0
+
+メッセージ一覧で Shift+F10、メニューキー、F2 または Delete を押すと利用可能な操作が開きます。編集、削除、送信取消は Facebook で確認し、Alt+F4 で閉じます。
+
+グループで Ctrl+L を押すと、読み込んだ投稿を投稿者、自分の投稿、リンクで絞り込めます。Enter で投稿に移動します。
+
+Ctrl+Shift+S で保存済み一覧を開きます。両方の一覧で Ctrl+F は検索、Tab は分類の選択です。保存済み一覧では Enter で原文、F6 でその他の操作、Ctrl+Enter でコレクション追加を開きます。F5 で更新し、末尾で下矢印を押すと続きを取得します。
+
+投稿で Shift+F10 を押すとシェアの下書きや自分の投稿の編集ができます。Ctrl+Enter で Facebook に転送し、確認してから実行してください。編集欄を認識できない場合はウェブ画面で続けてください。
+
+### Messenger
+
+人物の検索結果や友達一覧で M でチャットを開きます。必要な場合は Facebook で開きます。ビューア内で Enter は全文、B は返信、R はリアクション一覧です。Enter で送信または適用、Esc でキャンセルします。Ctrl+F で読み込み済みのメッセージを検索、F3 と Shift+F3 で次と前の一致箇所へ移動します。L でリンク一覧、Enter で開き、D で本文を読みます。
+タイムラインで Ctrl+M を押すとチャット一覧が開きます。U で次の未読チャットへ移動します。先頭で上矢印を押すと以前のメッセージを取得します。Ctrl+C で選択項目をコピーし、一覧で Esc を押すとタイムラインに戻ります。
+メニュー末尾の Messenger で Tab または Enter を押します。Shift+Tab で読み込み済みのチャットを絞り込み、Enter で一覧に戻ります。Enter で会話を開くと既読になる場合があります。上矢印で前のメッセージを読みます。F4 で状態確認、F5 で更新、F6 で Facebook の履歴復元画面を確認できます。Tab と Shift+Tab で一覧と入力欄を切り替えます。宛先を確認し、Enter で送信、Ctrl+Enter で改行します。送信と受信で異なる音が鳴ります。Alt+F4 でウェブ画面を閉じます。一覧では Esc または Backspace で戻ります。未読チャット数の増加は F3 の通知設定に従います。
 
 ### 1.6.0 からの更新
 

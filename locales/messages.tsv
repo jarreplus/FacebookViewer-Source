@@ -533,3 +533,73 @@ gt_error	구글 번역 결과를 확인하지 못했습니다. 나중에 다시 
 gt_partial	게시물 전문을 가져오지 못해 구글에 전송하지 않았습니다.	Could not load the full post. Nothing was sent to Google.	未能加载完整帖子，未发送给 Google。	投稿の全文を取得できなかったため Google に送信していません。
 gt_save_error	번역 도착 언어를 저장하지 못했습니다.	Could not save the translation target language.	无法保存翻译目标语言。	翻訳先の言語を保存できませんでした。
 post_queue_full	대기 중인 요청이 많아 이번 요청을 받지 못했습니다. 잠시 후 다시 시도하세요.	Request queue full. This request was not accepted. Try again shortly.	请求队列已满，本次请求未受理。请稍后重试。	待機中の処理が多いため受け付けられませんでした。しばらくしてから再試行してください。
+ms_title	메신저	Messenger	Messenger	Messenger
+ms_chats	대화 목록	Chats	聊天列表	チャット一覧
+ms_filter	불러온 대화에서 찾기	Find in loaded chats	在已加载的聊天中查找	読み込んだチャットを検索
+ms_messages	메시지 목록	Messages	消息列表	メッセージ一覧
+ms_web	Facebook에서 열기 (F6)	Open on Facebook (F6)	在 Facebook 中打开 (F6)	Facebook で開く (F6)
+ms_wait	메신저를 불러오는 중입니다.	Loading Messenger.	正在加载 Messenger。	Messenger を読み込んでいます。
+ms_error	목록을 확인할 수 없습니다. F5로 다시 시도하거나 F6으로 Facebook에서 확인하세요.	List unavailable. Retry with F5 or open Facebook with F6.	无法读取列表。按 F5 重试或按 F6 打开 Facebook。	一覧を取得できません。F5 で再試行、F6 で Facebook を開きます。
+ms_pin	이전 기록 복원이 필요할 수 있습니다. F6으로 Facebook에서 확인하세요.	History may need to be restored. Press F6 to check on Facebook.	可能需要恢复历史记录。按 F6 在 Facebook 中查看。	履歴の復元が必要な場合があります。F6 で Facebook を確認してください。
+ms_count	항목 @0개	@0 items	@0 项	@0 件
+ms_hint	Enter로 대화를 열면 읽음으로 표시될 수 있습니다.	Opening a chat with Enter may mark it as read.	按回车打开聊天可能会标为已读。	Enter で開くと既読になる場合があります。
+ms_back	대화 목록으로 돌아가기	Back to chats	返回聊天列表	チャット一覧に戻る
+ms_new	읽지 않은 메신저 대화가 늘었습니다.	Your unread chat count increased.	未读聊天数增加了。	未読のチャットが増えました。
+ms_input	메시지 입력	Message input	输入消息	メッセージ入力
+ms_sending	메시지를 보내는 중입니다.	Sending message.	正在发送消息。	送信しています。
+ms_shown	보낸 메시지가 대화에 표시되었습니다.	Message appeared in the chat.	消息已显示在聊天中。	送信したメッセージが表示されました。
+ms_unsent	전송하지 않았습니다. F6으로 받는 사람과 Facebook 입력란을 확인하세요.	Not sent. Check the recipient and draft on Facebook with F6.	未发送。按 F6 查看收件人和草稿。	送信していません。F6 で宛先と下書きを確認してください。
+ms_unknown	전송 결과가 불확실합니다. 다시 보내기 전에 F6으로 대화를 확인하세요.	Send status unknown. Check the chat with F6 before retrying.	发送状态未知。请按 F6 查看后再重试。	送信結果が不明です。再送前に F6 で確認してください。
+ms_discard	입력 중인 메시지를 버리고 대화 목록으로 돌아갈까요?	Discard the draft and return to chats?	放弃草稿并返回聊天列表吗？	下書きを破棄して一覧に戻りますか？
+ms_keys	Tab으로 목록과 입력창 이동, Enter 전송, Ctrl+Enter 줄바꿈	Tab switches between list and input. Enter sends. Ctrl+Enter adds a line.	Tab 切换列表和输入框，回车发送，Ctrl+Enter 换行。	Tab で一覧と入力欄を切り替え、Enter で送信、Ctrl+Enter で改行
+ms_received	새 메시지가 도착했습니다.	New message.	收到新消息。	新しいメッセージが届きました。
+ms_no_unread	목록에서 읽지 않은 대화를 찾지 못했습니다.	No unread chats found in this list.	列表中未找到未读聊天。	一覧に未読チャットが見つかりません。
+ms_no_older	이전 메시지를 더 불러오지 못했습니다.	No earlier messages were loaded.	未能加载更早的消息。	以前のメッセージを取得できませんでした。
+ms_older	이전 메시지 @0개를 추가했습니다.	Loaded @0 earlier messages.	已加载 @0 条早期消息。	以前のメッセージを @0 件読み込みました。
+ms_links	메시지 링크	Message links	消息链接	メッセージのリンク
+ms_no_links	이 메시지에 열 수 있는 링크가 없습니다.	No available links in this message.	此消息中没有可用的链接。	このメッセージに開けるリンクはありません。
+ms_manual	버튼을 확인하지 못했습니다. Facebook 화면에서 직접 선택하세요.	Select the action manually on Facebook.	请在 Facebook 界面中手动选择操作。	Facebook 画面で操作を選択してください。
+ms_contact	Facebook에서 메시지 작성	Write a message on Facebook	在 Facebook 上写消息	Facebook でメッセージを作成
+ms_message_button	메시지 작성 (M)	Message (M)	发消息 (M)	メッセージ (M)
+ms_body	메시지 전문	Full message	消息全文	メッセージ全文
+ms_picker	메시지 공감	Message reactions	消息表情	メッセージのリアクション
+ms_find	불러온 메시지에서 찾기	Find in loaded messages	在已加载的消息中查找	読み込んだメッセージを検索
+ms_pick_hint	방향키로 선택하고 Enter로 적용합니다. Esc는 취소입니다.	Use arrows to choose, Enter to apply and Esc to cancel.	用方向键选择，回车应用，Esc 取消。	矢印で選択、Enter で適用、Esc でキャンセル。
+ms_reply_input	답장 입력	Reply input	输入回复	返信入力
+ms_reply_hint	Enter로 답장 전송, Ctrl+Enter 줄바꿈, Esc 답장 취소	Enter sends a reply. Ctrl+Enter adds a line. Esc cancels.	回车发送回复，Ctrl+回车换行，Esc 取消。	Enter で返信、Ctrl+Enter で改行、Esc でキャンセル
+ms_cancel_reply	작성 중인 답장을 버리고 메시지 목록으로 돌아갈까요?	Discard this reply and return to messages?	放弃回复并返回消息列表吗？	返信を破棄して一覧に戻りますか？
+ms_draft	입력창이 비어 있고 작성할 수 있을 때만 답장할 수 있습니다.	An empty, enabled input is required to reply.	输入框可用且为空时才能回复。	入力欄が空で入力可能な場合のみ返信できます。
+ms_toggle	@0 공감 취소	Remove @0 reaction	取消 @0	@0 を取り消す
+ms_requested	공감 변경을 요청했습니다.	Reaction change requested.	已请求更改表情。	リアクションの変更をリクエストしました。
+ms_uncertain	공감 적용 여부를 확인하지 못했습니다. F6으로 확인하세요.	Reaction unconfirmed. Check with F6.	未确认结果，请按 F6 查看。	結果が不明です。F6 で確認してください。
+ms_unavailable	메시지 작업을 확인할 수 없습니다. F6으로 Facebook 화면을 확인하세요.	Action unavailable. Press F6 to check Facebook.	操作不可用，请按 F6 查看。	操作できません。F6 で確認してください。
+ms_photo	사진	Photo	照片	写真
+ms_video	동영상	Video	视频	動画
+ms_audio	음성 메시지	Voice message	语音消息	音声メッセージ
+ms_file	첨부 파일	Attachment	附件	添付ファイル
+ms_previous	이전 목록으로 돌아가기	Back to previous list	返回上一列表	前の一覧に戻る
+mg_title	메시지 관리	Message actions	消息管理	メッセージ管理
+mg_hint	Enter로 Facebook에서 확인합니다. 삭제와 전송 취소는 직접 실행하세요.	Enter to review on Facebook. Confirm removal or unsending yourself.	按回车在 Facebook 中查看，手动确认删除或撤回。	Enter で Facebook で確認し、削除や送信取消は手動で行います。
+mg_draft	메시지 작성을 마친 후 관리 메뉴를 여세요.	Finish your draft before managing messages.	请先完成消息草稿。	入力を終えてから操作してください。
+lib_group	불러온 그룹 게시물	Loaded group posts	已加载的小组帖子	読み込み済みのグループ投稿
+lib_category	분류	Category	类别	分類
+lib_all	전체	All	全部	すべて
+lib_mine	내 게시물	My posts	我的帖子	自分の投稿
+lib_author	선택했던 작성자	Selected author	已选作者	選択した投稿者
+lib_link	링크	Links	链接	リンク
+lib_post	게시물	Posts	帖子	投稿
+lib_other	기타	Other	其他	その他
+lib_manage	더 보기 (F6)	More (F6)	更多 (F6)	その他 (F6)
+lib_collection	컬렉션에 추가	Add to collection	添加到收藏夹	コレクションに追加
+lib_fallback	Facebook 저장됨 화면 열기	Open Saved on Facebook	打开 Facebook 收藏夹	Facebook の保存済みを開く
+lib_open	선택 항목 열기	Open selection	打开所选项	選択項目を開く
+lib_review	Facebook에서 최종 확인 (Ctrl+Enter)	Review on Facebook (Ctrl+Enter)	在 Facebook 中确认 (Ctrl+Enter)	Facebook で最終確認 (Ctrl+Enter)
+lib_review_hint	Ctrl+Enter로 Facebook 작성창에 옮깁니다. 최종 저장과 공유는 직접 실행하세요.	Ctrl+Enter transfers the text to Facebook. Review and submit it there.	Ctrl+Enter 将文字移到 Facebook，请手动确认提交。	Ctrl+Enter で Facebook に転送し、内容を確認してから実行してください。
+lib_discard	작성 중인 문안을 버리고 닫을까요?	Discard the draft and close?	放弃草稿并关闭吗？	下書きを破棄して閉じますか？
+lib_failed	문안을 옮겼는지 확인하지 못했습니다. Facebook 입력란을 확인하세요.	Transfer unconfirmed. Check the editor on Facebook.	请检查 Facebook 输入框，尚未确认是否已填入。	転送を確認できません。Facebook で確認してください。
+lib_empty	항목을 확인할 수 없습니다. F5로 다시 시도하거나 Facebook에서 확인하세요.	No items available. Retry with F5 or check Facebook.	未找到项目，请按 F5 重试或在 Facebook 查看。	項目がありません。F5 で再試行するか Facebook で確認してください。
+lib_search	목록에서 찾기	Find in list	在列表中查找	一覧から検索
+lib_recovered	전달을 확인하지 못한 문안입니다. 필요한 경우 복사한 뒤 닫으세요.	Transfer unconfirmed. Copy the draft if needed before closing.	未确认转移成功。关闭前可复制草稿。	転送を確認できません。必要なら下書きをコピーしてから閉じてください。
+memories	과거의 오늘	Memories	那年今日	過去のこの日
+mem_empty	오늘 표시할 추억을 찾지 못했습니다. F6으로 Facebook에서 확인하거나 F5로 다시 불러오세요.	No memories found for today. Press F6 to check Facebook or F5 to retry.	未找到今天的回忆。按 F6 在 Facebook 查看，或按 F5 重试。	今日の思い出が見つかりません。F6 で Facebook を確認するか、F5 で再読み込みしてください。
+mem_no_filter	과거의 오늘은 Facebook에서 오늘 보여 주는 추억만 표시합니다.	Memories shows only what Facebook offers today.	仅显示 Facebook 今天提供的回忆。	Facebook が今日表示する思い出のみを読み込みます。

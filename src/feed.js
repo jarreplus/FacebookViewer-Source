@@ -58,7 +58,9 @@
   }
   const home = ['/', '/home.php'].includes(location.pathname);
   const group = target?.startsWith(location.origin + '/groups/');
-  const current = group ? location.origin + location.pathname.replace(/\/$/, '') : profileUrl(location);
+  const memories = target === location.origin + '/onthisday';
+  if (memories && !/^\/(onthisday|memories)\/?$/.test(location.pathname)) return waiting('address');
+  const current = memories ? target : group ? location.origin + location.pathname.replace(/\/$/, '') : profileUrl(location);
   if (target && current.toLowerCase() !== target.toLowerCase()) {
     const numeric = url => url.match(/(?:profile\.php\?id=|\/(?:people|pages)\/[^/]+\/|^https:\/\/www\.facebook\.com\/)(\d+)\/?$/)?.[1];
     const id = numeric(target);
@@ -98,7 +100,7 @@
     }
   }
   if (accountOnly) return result(profile ? 'ok' : 'wait');
-  const feed = timeline ? (one(main,'[role=feed]') || main) : one(document, '[role=feed]');
+  const feed = memories ? main : timeline ? (one(main,'[role=feed]') || main) : one(document, '[role=feed]');
   if (!feed) return waiting('feed');
   if (background) background(feed);
   if (scroll) {
@@ -133,6 +135,7 @@
     if (card !== feed && !card.parentElement?.closest('[role=article]') &&
         !Array.from(cards).some(c => c.contains(card))) cards.add(card);
   }
+  const relative = memories && new Intl.RelativeTimeFormat(viewerLabels.locale);
   const posts = [];
   // Some stories consist of a Facebook activity sentence in the heading
   // and a small attachment. Do not read the entire card (comments, controls).
@@ -234,7 +237,15 @@
       for (const k of [...url.searchParams.keys()])
         if (!['story_fbid','id','multi_permalinks','fbid','set','v'].includes(k)) url.searchParams.delete(k);
     }
-    const time = text(one(card,'time,abbr')) || permalink?.getAttribute('aria-label') || text(permalink);
+    let time = text(one(card,'time,abbr')) || permalink?.getAttribute('aria-label') || text(permalink);
+    if (memories) {
+      // Date labels belong to individual posts. A section can span several
+      // posts and its heading may already have scrolled out of the DOM.
+      const year = Number(time.match(/(?:^|[^0-9])(20[0-9]{2})(?![0-9])/)?.[1]);
+      const age = new Date().getFullYear() - year;
+      if (year >= 2004 && age > 0 && !/년 전|years? ago|年前/i.test(time))
+        time = relative.format(-age,'year') + ', ' + time;
+    }
     let partial = false;
     if (body) {
       const more = all(body,'[role=button],button').find(b =>

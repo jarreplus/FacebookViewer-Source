@@ -77,6 +77,9 @@ impl App {
         }
     }
     pub(super) unsafe fn begin(&mut self, append: bool) {
+        self.begin_timeline(append, None);
+    }
+    pub(super) unsafe fn begin_timeline(&mut self, append: bool, destination: Option<&str>) {
         trace!(
             "게시물 가져오기 시작 대상={} 방식={} 기존={} 미리보기={} 이전작업중={}",
             self.section(),
@@ -107,7 +110,11 @@ impl App {
         self.response = None;
         self.attempts = 0;
 
-        if self.current_filter().active() {
+        // A view change reuses the focused list. Announce its name instead
+        // of a progress hint, even when automatic hints are disabled.
+        if let Some(name) = destination {
+            self.ui.announce(name, true);
+        } else if self.current_filter().active() {
             self.ui.say(&tr!(
                 filter_loading_posts,
                 self.current_filter().description()
@@ -281,8 +288,22 @@ impl App {
                 return;
             }
             "empty" if self.append || self.published > 0 || !self.incoming.is_empty() => {
+                if self.author_url() == MEMORIES && self.attempts >= 3 {
+                    self.publish(false);
+                    return;
+                }
                 self.attempts += 1;
                 self.scroll = true;
+                return;
+            }
+            "empty"
+                if self.author_url() == MEMORIES
+                    && self.start.elapsed() >= Duration::from_secs(4) =>
+            {
+                self.finish();
+                self.posts.clear();
+                self.ui.relabel(&[], 0, self.preview);
+                self.ui.announce(tr!(mem_empty), true);
                 return;
             }
             "empty" if self.start.elapsed() < Duration::from_secs(8) => {
@@ -361,7 +382,10 @@ impl App {
             self.incoming
                 .truncate(BATCH_SIZE.saturating_sub(self.published));
         }
-        if self.published + self.incoming.len() >= BATCH_SIZE
+        if (self.author_url() == MEMORIES
+            && (self.attempts >= 3
+                || (!self.append && self.attempts >= 1 && before == self.incoming.len())))
+            || self.published + self.incoming.len() >= BATCH_SIZE
             || (filtered && self.attempts >= FILTER_SCROLL_LIMIT)
         {
             self.publish(false);

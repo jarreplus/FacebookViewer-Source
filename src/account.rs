@@ -73,7 +73,11 @@ impl App {
             {
                 self.profile = Some(profile);
                 self.play("loaded.wav");
-                if self.info.is_some() {
+                if self.library.is_some() {
+                    self.resume_library();
+                } else if self.messenger.is_some() {
+                    self.return_messenger();
+                } else if self.info.is_some() {
                     self.return_info();
                 } else if self.discussion.is_some() {
                     self.return_discussion(false);
@@ -89,6 +93,9 @@ impl App {
         self.reset_account();
     }
     unsafe fn clear_session(&mut self) {
+        self.library = None;
+        self.ui.library.clear();
+        self.clear_messenger();
         self.restore_task_page();
         self.translation.clear();
         self.watcher.reset();

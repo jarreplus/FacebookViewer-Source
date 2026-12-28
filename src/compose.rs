@@ -253,7 +253,7 @@ impl App {
             return;
         };
         let url = self.author_url();
-        if url.contains("/pages/") {
+        if url == crate::MEMORIES || url.contains("/pages/") {
             alert(self.ui.main, tr!(only_personal_timelines_support_writing));
             return;
         }

@@ -50,6 +50,7 @@ impl Fetch {
 }
 
 pub struct Session {
+    owner: HWND,
     previous: HWND,
     quick: bool,
     items: Vec<Link>,
@@ -108,14 +109,10 @@ impl Dialog {
         }
     }
     unsafe fn mode(&self, reading: bool, busy: bool) {
+        let title = crate::discussion::text(self.window);
         SetWindowTextW(
             self.label,
-            wide(if reading {
-                tr!(article_text)
-            } else {
-                tr!(post_links)
-            })
-            .as_ptr(),
+            wide(if reading { tr!(article_text) } else { &title }).as_ptr(),
         );
         for b in [
             self.list.hwnd,
@@ -150,27 +147,25 @@ impl App {
     }
     pub unsafe fn open_links(&mut self, items: Vec<crate::feed::Link>, owner: HWND, quick: bool) {
         trace!("링크 목록 개수={}", items.len());
-        SetWindowTextW(
-            self.ui.links.window,
-            wide(if owner == self.ui.main {
-                tr!(post_links)
-            } else {
-                tr!(comment_links)
-            })
-            .as_ptr(),
-        );
-        let d = self.ui.links;
-        d.list.clear();
-        d.list.name(if owner == self.ui.main {
+        let title = if owner == self.ui.main {
             tr!(post_links)
+        } else if owner == self.ui.library.window {
+            tr!(pt_saved)
+        } else if owner == self.ui.messenger.window {
+            tr!(ms_links)
         } else {
             tr!(comment_links)
-        });
+        };
+        SetWindowTextW(self.ui.links.window, wide(title).as_ptr());
+        let d = self.ui.links;
+        d.list.clear();
+        d.list.name(title);
         for link in &items {
             d.list.push(&link.title);
         }
         d.list.select(0);
         self.links = Some(Session {
+            owner,
             previous: GetFocus(),
             quick,
             items,
@@ -211,13 +206,10 @@ impl App {
             return;
         }
         let previous = s.previous;
+        let owner = s.owner;
         self.links = None;
         d.list.clear();
-        let owner = if self.discussion.is_some() {
-            self.ui.discussion.window
-        } else {
-            self.ui.main
-        };
+
         EnableWindow(owner, 1);
         ShowWindow(d.window, SW_HIDE);
         SetForegroundWindow(owner);

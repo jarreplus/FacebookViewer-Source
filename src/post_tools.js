@@ -11,6 +11,26 @@
     hide:/^(게시물 숨기기|숨기기|hide post|隐藏帖子|投稿を非表示)$/i,
     follow:/팔로우 취소|팔로우하기|^팔로우$|^unfollow |^follow |取消关注|^关注|フォローをやめる|フォローする/i
   };
+  if(q.compose){
+    if(!samePost(q.url,location)||window.__fbComposePost!==q.url)return 'blocked';
+    const pattern=q.action==='edit'?/^(게시물 수정|게시물 편집|Edit post|编辑帖子|投稿を編集)$/i:/^(공유|공유하기|게시물 공유|Share(?: post)?|分享|シェア)$/i;
+    const candidates=[];
+    for(const root of all(document,'[role=dialog]')){
+      if(![label(root),...all(root,'h1,h2,[role=heading]').map(label)].some(s=>pattern.test(s)))continue;
+      const editors=all(root,'[role=textbox][contenteditable=true]').filter(n=>n.closest('[role=dialog]')===root&&!n.closest('[role=article]'));
+      if(editors.length===1)candidates.push({root,editor:editors[0]});
+    }
+    if(candidates.length!==1)return 'wait';
+    const {editor,root}=candidates[0];
+    const original=editor.innerText||'';
+    if(q.action==='edit'&&!original.trim())return 'wait';
+    if(editor.querySelector('a[href],[contenteditable=false],img,video,[data-mention]'))return 'manual';
+    if(window.__fbDraft?.editor!==editor||window.__fbDraft.original!==original){
+      window.__fbDraft={root,editor,original,url:location.href,time:Date.now()};
+      return 'wait';
+    }
+    return Date.now()-window.__fbDraft.time>=320?'draft:'+original:'wait';
+  }
   let root;
   if(q.permalink){
     if(!samePost(q.url,location))return 'wait';
@@ -58,8 +78,9 @@
     if(matches.length!==1)return 'missing';
     const b=matches[0];
     if(q.action==='edit'||q.action==='audience'){
+      window.__fbComposePost=q.url;
       b.click();
-      return 'opened';
+      return q.action==='edit'?'compose':'opened';
     }
     // Let the user hear the current action before making any one-click change.
     b.scrollIntoView({block:'nearest'});
@@ -77,6 +98,7 @@
   if(triggers.length!==1)return q.permalink?'wait':'trigger';
   triggers[0].scrollIntoView({block:'center'});
   if(!share)window.__viewerPostTrigger=triggers[0];
+  if(share)window.__fbComposePost=q.url;
   triggers[0].click();
-  return share?'opened':'menu';
+  return share?'compose':'menu';
 }

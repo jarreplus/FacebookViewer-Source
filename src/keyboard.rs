@@ -19,8 +19,23 @@ impl App {
         if focus == self.ui.list && matches!(k, VK_TAB | VK_RETURN | VK_F1 | VK_F3 | VK_F6) {
             self.next_index = None;
         }
+        if k == VK_M
+            && ctrl
+            && GetKeyState(VK_MENU as i32) >= 0
+            && GetKeyState(VK_SHIFT as i32) >= 0
+            && focus == self.ui.list
+            && !self.ui.detail
+            && !self.ui.helping
+        {
+            self.open_messenger();
+            return true;
+        }
         if focus == self.ui.menu && matches!(k, VK_TAB | VK_RETURN) {
             let index = SendMessageW(focus, LB_GETCURSEL, 0, 0);
+            if index == 5 {
+                self.open_messenger();
+                return true;
+            }
             if matches!(index, 3 | 4) {
                 self.open_directory(index == 4);
                 return true;

@@ -31,8 +31,9 @@ LangString UpdateText ${LANG_KOREAN} "Facebook Viewer가 이미 설치되어 있
 LangString UpdateText ${LANG_SIMPCHINESE} "已安装 Facebook Viewer。选择更新即可安装 ${VERSION} 版，并保留设置、收藏夹和自定义音效。"
 LangString UpdateText ${LANG_JAPANESE} "Facebook Viewer はインストール済みです。アップデートを選ぶと、設定、お気に入り、変更した効果音を保持して ${VERSION} をインストールします。"
 
+Var IsUpdate
 Function WelcomeAction
-  IfFileExists "$INSTDIR\facebook-viewer.exe" 0 done
+  StrCmp $IsUpdate 1 0 done
   GetDlgItem $0 $HWNDPARENT 1
   ${NSD_SetText} $0 "$(UpdateButton)"
   ${NSD_SetText} $mui.WelcomePage.Text "$(UpdateText)"
@@ -66,6 +67,10 @@ Function .onInit
     Abort
   ${EndIf}
   StrCpy $INSTDIR "$LOCALAPPDATA\Programs\FacebookViewer"
+  ; Detect the existing installation before extracting any files.
+  StrCpy $IsUpdate 0
+  IfFileExists "$INSTDIR\facebook-viewer.exe" 0 +2
+    StrCpy $IsUpdate 1
   SetRegView 64
   System::Call 'kernel32::OpenMutexW(i 0x100000,i 0,w "Local\FacebookViewer.Session")p.r0'
   ${If} $0 != 0
@@ -106,6 +111,14 @@ Section
     StrCmp $1 0 done migrate
   done:
 SectionEnd
+
+Function .onInstSuccess
+  IfSilent done
+  StrCmp $IsUpdate 1 0 done
+  IfFileExists "$INSTDIR\04 릴리스 노트.txt" 0 done
+  Exec '"$SYSDIR\notepad.exe" "$INSTDIR\04 릴리스 노트.txt"'
+  done:
+FunctionEnd
 
 Function un.onInit
   SetRegView 64
