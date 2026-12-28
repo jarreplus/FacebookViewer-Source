@@ -8,7 +8,11 @@ use std::{
 #[derive(serde::Serialize, serde::Deserialize)]
 pub struct Settings {
     #[serde(default)]
+    pub alerts: crate::watcher::Options,
+    #[serde(default)]
     pub language: crate::i18n::Language,
+    #[serde(default)]
+    pub translation: crate::i18n::Language,
     pub sound: bool,
     pub voice: bool,
     pub preview: bool,
@@ -45,7 +49,9 @@ pub fn load(path: &Path) -> io::Result<Settings> {
         _ => Err(io::Error::new(io::ErrorKind::InvalidData, name.to_owned())),
     };
     let settings = Settings {
+        alerts: Default::default(),
         language: Default::default(),
+        translation: Default::default(),
         sound: flag(sound, true, "on", "off")?,
         voice: flag(voice, true, "on", "off")?,
         preview: flag(reading, false, "preview", "full")?,

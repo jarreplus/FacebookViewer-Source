@@ -45,7 +45,7 @@ impl App {
         match favorites.add(entry) {
             Ok(true) => {
                 trace!("즐겨찾기 등록 완료");
-                self.sounds.play_now("favorite.wav");
+                self.sounds.play("favorite.wav");
                 self.ui
                     .announce(tr!(added_to_favorites), self.ui.voice_enabled);
             }
@@ -91,7 +91,7 @@ impl App {
                             self.close_author();
                         }
                         SendMessageW(self.ui.menu, LB_SETCURSEL, 0, 0);
-                        self.switch(false);
+                        self.choose_menu(0);
                         SetFocus(self.ui.list);
                     } else {
                         self.suspend_search();
@@ -157,7 +157,7 @@ impl App {
             self.resume_search();
             return;
         }
-        let nested = self.search.suspended();
+        let nested = self.search.suspended() || self.author_url().contains("/groups/");
         if let Some(author) = self.author.as_mut().filter(|_| !nested) {
             author.filter = Default::default();
             author.url = url;
@@ -205,8 +205,7 @@ impl App {
             return;
         };
         self.stop_loading();
-        self.pending = None;
-        self.retry = Default::default();
+        self.cancel_requests();
         self.paused = None;
         self.web = author.previous_web;
         let _ = self.web.controller.SetIsVisible(true);

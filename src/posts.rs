@@ -6,12 +6,23 @@ impl App {
             self.retry = Default::default();
         }
     }
+    pub(super) unsafe fn cancel_requests(&mut self) {
+        self.cancel_expansion();
+        let count = self.requests.len() + usize::from(self.pending.take().is_some());
+        self.requests.clear();
+        self.retry = Default::default();
+        if count > 0 {
+            trace!("전문 요청 취소 사유=목록변경 건수={count}");
+            alert(self.ui.main, tr!(list_changed_full_text_request_canceled));
+        }
+    }
     pub(super) unsafe fn expand_selection(&mut self) {
         self.cancel_expansion();
         let index = self.ui.selected();
         if !self.preview
             && !self.busy
             && self.pending.is_none()
+            && self.requests.is_empty()
             && !self.left_feed
             && self.posts.get(index).is_some_and(|p| p.partial)
         {
@@ -28,6 +39,26 @@ impl App {
             index + 1,
             post.partial
         );
+        // Keep manual saves in key order, even if a later post is already complete.
+        if matches!(
+            self.pending,
+            Some((_, Action::Read | Action::Append | Action::Separate, _))
+        ) || !self.requests.is_empty()
+        {
+            if self.requests.len() >= 32 {
+                alert(self.ui.main, tr!(post_queue_full));
+                return;
+            }
+            self.requests.push_back((index, action, post.card.clone()));
+            trace!("게시물 작업 대기 건수={}", self.requests.len());
+            return;
+        }
+        self.perform_post(index, action);
+    }
+    pub(super) unsafe fn perform_post(&mut self, index: usize, action: Action) {
+        let Some(post) = self.posts.get(index) else {
+            return;
+        };
         if post.partial {
             if let Some((current, Action::Expand, _)) = self.pending {
                 if current == index {
@@ -121,8 +152,7 @@ impl App {
             return;
         };
         let Some(original) = self.posts.get(index) else {
-            self.pending = None;
-            self.retry = Default::default();
+            self.cancel_requests();
             return;
         };
         let mut retry = std::mem::take(&mut self.retry);
@@ -141,7 +171,7 @@ impl App {
                 if !matches!(action, Action::Expand)
                     && (!matches!(action, Action::Read) || self.ui.selected() == index)
                 {
-                    self.use_post(index, action);
+                    self.perform_post(index, action);
                 }
                 return;
             }

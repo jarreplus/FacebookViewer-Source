@@ -34,7 +34,7 @@ fixed	@0, 변경할 수 없음	@0, fixed	@0，不可更改	@0、変更不可
 keep_current_audience	현재 설정 유지, @0	Keep current audience, @0	保留当前范围，@0	現在の設定を維持、@0
 post_to_audience	@0에 게시, 공개 범위 @1	Post to @0, audience @1	发布到 @0，可见范围 @1	@0に投稿、公開範囲@1
 cannot_verify_account_refresh_home	작성 계정을 확인할 수 없습니다. 홈에서 새로 고침해 주세요.	Cannot verify account. Refresh Home.	无法确认账号。请刷新首页。	アカウントを確認できません。ホームを更新してください。
-only_personal_timelines_support_writing	개인 타임라인에서만 게시물을 작성할 수 있습니다.	Only personal timelines support writing.	仅支持在个人时间线发帖。	個人のタイムラインにのみ投稿できます。
+only_personal_timelines_support_writing	페이지에는 글을 쓸 수 없습니다.	Posting to pages is not supported.	不支持在公共主页发帖。	ページへの投稿には対応していません。
 s_timeline	@0님의 타임라인	@0’s timeline	@0 的时间线	@0さんのタイムライン
 my_timeline	내 타임라인	My timeline	我的时间线	自分のタイムライン
 cannot_open_posting_page	작성용 웹 화면을 열 수 없습니다.	Cannot open posting page.	无法打开发帖页面。	投稿画面を開けません。
@@ -54,7 +54,7 @@ text_mismatch_sending_stopped	웹 작성창과 입력한 본문이 일치하지 
 editor_unavailable_or_another_dialog_is_open	Facebook 작성창을 열 수 없거나 다른 창이 열려 있습니다.	Editor unavailable or another dialog is open.	编辑器不可用或其他窗口已打开。	入力画面を開けないか別の画面が開いています。
 log_in_to_facebook_press_f6	Facebook 로그인이 필요합니다. F6으로 확인해 주세요.	Log in to Facebook. Press F6.	请按 F6 登录 Facebook。	F6でFacebookにログインしてください。
 existing_facebook_draft_posting_stopped	Facebook에 기존 초안이 있어 작성을 중단했습니다.	Existing Facebook draft. Posting stopped.	Facebook 已有草稿，已停止发布。	既存の下書きがあるため投稿を中止しました。
-post_button_missing_only_personal_timelines_supported	이 타임라인에서 게시물 작성 버튼을 찾지 못했습니다. 개인 타임라인에서만 작성할 수 있습니다.	Post button missing. Only personal timelines supported.	未找到发帖按钮。仅支持个人时间线。	投稿ボタンがありません。個人のタイムラインのみ対応します。
+post_button_missing_only_personal_timelines_supported	이 화면에서 글쓰기 버튼을 찾지 못했습니다. F6으로 확인하세요.	No post editor found. Check with F6.	找不到发帖按钮，请按 F6 查看。	投稿ボタンがありません。F6 で確認してください。
 account_destination_or_audience_changed_stopped	작성 계정, 대상 또는 공개 범위가 달라져 게시를 중단했습니다.	Account, destination or audience changed. Stopped.	账号、目标或可见范围已变更。已停止发布。	アカウント、投稿先または公開範囲が変わったため中止しました。
 check_attachments_text_only	첨부 항목을 확인해 주세요. 텍스트만 게시할 수 있습니다.	Check attachments. Text only.	请检查附件。仅支持文字。	添付を確認してください。テキストのみ対応します。
 cannot_verify_destination_or_audience_press_f6	게시 대상이나 공개 범위를 확인할 수 없습니다. F6으로 확인해 주세요.	Cannot verify destination or audience. Press F6.	无法确认目标或可见范围。请按 F6。	投稿先か公開範囲を確認できません。F6で確認してください。
@@ -463,3 +463,73 @@ migration_failed	이전 뷰어를 닫고 ViewerData가 있는 기존 프로그�
 remove_confirm	이 뷰어에서 Facebook 로그아웃을 시도하고 로그인 정보, 설정, 즐겨찾기, 캐시와 진단 로그를 삭제한 뒤 프로그램을 제거할까요? 문서 폴더의 스크랩은 유지됩니다.	Try to sign out of Facebook in this viewer, delete local sessions, settings, favorites, caches and logs, then uninstall? Saved articles in Documents will be kept.	尝试退出此查看器中的 Facebook，删除本地会话、设置、收藏夹、缓存和日志后卸载吗？保留文档中的摘录。	このビューアーで Facebook からのログアウトを試み、ログイン情報、設定、お気に入り、キャッシュ、ログを削除してアンインストールしますか？ドキュメントの保存記事は残ります。
 remove_offline	Facebook 로그아웃을 확인하지 못했습니다. 서버에 세션이 남을 수 있습니다. 이 PC의 뷰어 데이터만 삭제하고 제거할까요? 아니요를 누르면 제거를 중단합니다.	Facebook sign-out could not be confirmed. The server session may remain active. Delete local viewer data and uninstall anyway? No cancels removal.	无法确认已退出 Facebook。服务器会话可能仍有效。仍要删除本机查看器数据并卸载吗？选择否可取消。	Facebook のログアウトを確認できません。サーバーにセッションが残る可能性があります。ローカルデータを削除してアンインストールしますか？「いいえ」で中止します。
 unsafe_data_path	데이터 폴더가 연결된 경로입니다. 원본을 보호하기 위해 중단했습니다.	The data folder is a link. Stopped to protect its target.	数据文件夹是链接。为保护目标，操作已停止。	データフォルダーがリンクのため、リンク先を保護するために中止しました。
+info_timeline	타임라인 보기	View timeline	查看时间线	タイムラインを見る
+info_ready	정보를 불러왔습니다. @0줄, 친구 요청 작업 @1개.	Information loaded. @0 lines, @1 friend request actions.	信息已加载，共 @0 行，@1 项好友请求操作。	情報を読み込みました。@0 行、友達リクエストの操作 @1 件。
+info_title	정보	Information	信息	情報
+info_button	정보 (I)	Info (I)	信息 (I)	情報 (I)
+info_wait	정보를 가져오는 중입니다.	Loading information…	正在加载信息。	情報を読み込み中です。
+info_missing	추가 정보를 확인하지 못했습니다. F6으로 웹 화면을 확인하세요.	No additional information available. Press F6 to check Facebook.	无法获取更多信息。按 F6 查看网页。	追加情報を取得できません。F6 でウェブを確認してください。
+dir_kind	분류	Category	类别	分類
+dir_friends	친구	Friends	好友	友達
+dir_groups	그룹	Groups	群组	グループ
+dir_joined	가입한 그룹	Joined groups	已加入的小组	参加中のグループ
+dir_managed	관리 중인 그룹	Groups you manage	管理的小组	管理しているグループ
+dir_received	받은 친구 요청	Received requests	收到的好友请求	受信したリクエスト
+dir_sent	보낸 친구 요청	Sent requests	已发送的好友请求	送信したリクエスト
+dir_suggested	추천 친구	Suggestions	好友推荐	おすすめの友達
+dir_loading	목록을 불러오는 중입니다.	Loading list…	正在加载列表。	一覧を読み込み中です。
+dir_find	이름 찾기	Find name	查找名称	名前を検索
+dir_empty	표시할 항목이 없습니다.	No items to display.	没有可显示的项目。	表示する項目がありません。
+dir_order	정렬	Sort by	排序	並べ替え
+dir_default	기본	Default	默认	デフォルト
+dir_alpha	가나다순	Alphabetical	按名称	名前順
+dir_visit	방문순	Last visited	最近访问	最近アクセスした順
+dir_new	최근 가입순	Newest joined	最近加入	新しく参加した順
+dir_old	오래된 가입순	Oldest joined	最早加入	古い参加順
+dir_filter	친구 검색	Search friends	搜索好友	友達を検索
+dir_sort_error	정렬을 확인할 수 없습니다. 기본 정렬을 선택하세요.	Sort unavailable. Select Default.	排序不可用。请选择默认。	並べ替えができません。デフォルトを選択してください。
+friend_send	친구 요청 보내기	Send friend request	发送好友请求	友達リクエストを送信
+friend_cancel	보낸 요청 취소	Cancel request	取消好友请求	リクエストを取り消す
+friend_accept	친구 요청 수락	Accept request	接受好友请求	リクエストを承認
+friend_decline	받은 요청 삭제	Delete request	删除好友请求	リクエストを削除
+friend_confirm	대상은 @0입니다. ‘@1’을 실행할까요?	@0 — @1?	对 @0 执行“@1”吗？	@0 に対し「@1」を実行しますか？
+friend_check	결과를 확인하지 못했습니다. 다시 실행하기 전에 F6으로 확인하세요.	Unconfirmed. Check Facebook with F6 before retrying.	操作未确认。重试前请按 F6 查看。	結果を確認できません。再試行前に F6 で確認してください。
+friend_done	친구 요청 상태가 변경되었습니다.	Friend request status changed.	好友请求状态已更改。	友達リクエストの状態が変わりました。
+friend_work	친구 요청을 처리하는 중입니다.	Updating friend request…	正在处理好友请求。	友達リクエストを処理しています。
+pt_find	불러온 게시물 찾기	Find in loaded posts	在已加载的帖子中查找	読み込んだ投稿を検索
+pt_next	다음 찾기	Find next	查找下一个	次を検索
+pt_prev	이전 찾기	Find previous	查找上一个	前を検索
+pt_copy	원문 주소 복사	Copy post link	复制帖子链接	投稿リンクをコピー
+pt_copied	원문 주소를 복사했습니다.	Post link copied.	已复制帖子链接。	投稿リンクをコピーしました。
+pt_share	공유 글 작성	Compose a share	编写分享内容	シェアを作成
+pt_edit	내 게시물 수정	Edit my post	编辑我的帖子	自分の投稿を編集
+pt_audience	공개 범위 변경	Edit audience	更改受众	公開範囲を変更
+pt_save	Facebook 저장 또는 저장 취소	Save or unsave on Facebook	在 Facebook 收藏或取消收藏	Facebook に保存・保存を取り消す
+pt_saved	Facebook 저장된 항목	Saved on Facebook	Facebook 收藏夹	Facebook の保存済み
+pt_hide	게시물 숨기기	Hide post	隐藏帖子	投稿を非表示
+pt_follow	작성자 팔로우 관리	Manage following	管理关注	フォローを管理
+pt_wait	Facebook 작업을 확인하는 중입니다. Esc로 취소합니다.	Checking available actions. Esc cancels.	正在检查可用操作。按 Esc 取消。	操作を確認しています。Esc でキャンセルします。
+pt_missing	해당 작업을 확인하지 못했습니다. Facebook 화면에서 직접 확인하세요.	Option unavailable. Check the Facebook page.	无法确认此操作，请在 Facebook 页面查看。	操作を確認できません。Facebook で確認してください。
+pt_focus	선택한 작업을 확인하고 Enter로 실행하세요. Alt+F4로 돌아갑니다.	Check the selected option before pressing Enter. Alt+F4 returns.	确认所选操作后按 Enter。Alt+F4 返回。	選択項目を確認して Enter で実行します。Alt+F4 で戻ります。
+pt_empty	불러온 게시물에서 찾지 못했습니다.	No match in loaded posts.	在已加载的帖子中没有找到。	読み込んだ投稿に一致するものがありません。
+na_start	실행 시 읽지 않은 알림이 있으면 종소리	Chime on startup for unread notifications	启动时有未读通知则响铃	起動時に未読通知があればベルを鳴らす
+na_interval	새 알림 확인 주기	Check notifications	检查新通知的间隔	新着通知の確認間隔
+na_off	끔	Off	关闭	オフ
+na_min	@0분	@0 min	@0 分钟	@0 分
+na_sound	새 알림 소리	New notification sound	新通知音效	新着通知音
+na_voice	새 알림 음성 안내	Announce new notifications	语音播报新通知	新着通知を読み上げる
+na_new	새 알림이 있습니다. 읽지 않은 알림 @0개.	New activity. @0 unread notifications.	有新通知。未读 @0 条。	新着通知があります。未読 @0 件。
+na_unread	읽지 않은 알림 @0개.	@0 unread notifications.	未读通知 @0 条。	未読の通知は @0 件です。
+na_unknown	읽지 않은 알림 수를 확인하지 못했습니다. 알림 메뉴에서 확인하세요.	Count unavailable. Open Notifications.	无法获取未读数量。请打开通知。	未読数を確認できません。お知らせを開いてください。
+na_failed	새 알림 설정을 저장할 수 없습니다.	Could not save notification preferences.	无法保存通知设置。	通知設定を保存できません。
+na_count	읽지 않은 알림 수 확인	Check unread notifications	查看未读通知数量	未読通知数を確認
+sound_folder	소리 폴더 열기	Open sounds folder	打开音效文件夹	効果音フォルダーを開く
+gt_translate	구글에서 번역	Translate with Google	使用 Google 翻译	Google で翻訳
+gt_target	번역 도착 언어	Translation target language	翻译目标语言	翻訳先の言語
+gt_current	현재 프로그램 언어	Current app language	当前应用语言	現在のアプリ言語
+gt_loading	구글에서 번역하는 중입니다.	Translating with Google…	正在使用 Google 翻译。	Google で翻訳中です。
+gt_result	구글 번역 결과	Google translation	Google 翻译结果	Google 翻訳の結果
+gt_error	구글 번역 결과를 확인하지 못했습니다. 나중에 다시 시도하세요.	Google translation unavailable. Try again later.	无法获取 Google 翻译结果，请稍后重试。	Google 翻訳の結果を取得できません。後でもう一度お試しください。
+gt_partial	게시물 전문을 가져오지 못해 구글에 전송하지 않았습니다.	Could not load the full post. Nothing was sent to Google.	未能加载完整帖子，未发送给 Google。	投稿の全文を取得できなかったため Google に送信していません。
+gt_save_error	번역 도착 언어를 저장하지 못했습니다.	Could not save the translation target language.	无法保存翻译目标语言。	翻訳先の言語を保存できませんでした。
+post_queue_full	대기 중인 요청이 많아 이번 요청을 받지 못했습니다. 잠시 후 다시 시도하세요.	Request queue full. This request was not accepted. Try again shortly.	请求队列已满，本次请求未受理。请稍后重试。	待機中の処理が多いため受け付けられませんでした。しばらくしてから再試行してください。

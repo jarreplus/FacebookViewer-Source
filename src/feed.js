@@ -1,10 +1,11 @@
-(scroll, mine, retry, preview, target, profileUrl, applyFilter, original, accountOnly, background) => {
+(scroll, mine, retry, preview, target, profileUrl, applyFilter, original, accountOnly, background, redirected) => {
   const one = (node, sel) => node.querySelector(sel);
   const all = (node, sel) => Array.from(node.querySelectorAll(sel));
   const text = node => (node?.innerText || node?.getAttribute('aria-label') || '').trim();
   let profile = null;
-  const result = (state, posts = []) => ({ state, posts, profile });
-  if (location.origin !== 'https://www.facebook.com') return result('wait');
+  const result = (state, posts = [], wait = "") => ({ state, posts, profile, wait });
+  const waiting = reason => result("wait", [], reason);
+  if (location.origin !== 'https://www.facebook.com') return waiting('origin');
   if (one(document, 'input[type=password],form[action*="/login"]')) return result('browser');
   if (/^\/(login|checkpoint|two_step_verification|recover|auth_platform)/.test(location.pathname))
     return result('browser');
@@ -58,18 +59,28 @@
   const home = ['/', '/home.php'].includes(location.pathname);
   const group = target?.startsWith(location.origin + '/groups/');
   const current = group ? location.origin + location.pathname.replace(/\/$/, '') : profileUrl(location);
-  if (target && current.toLowerCase() !== target.toLowerCase()) return result('wait');
+  if (target && current.toLowerCase() !== target.toLowerCase()) {
+    const numeric = url => url.match(/(?:profile\.php\?id=|\/(?:people|pages)\/[^/]+\/|^https:\/\/www\.facebook\.com\/)(\d+)\/?$/)?.[1];
+    const id = numeric(target);
+    const sameId = id && id === numeric(current);
+    const alias = redirected && current && profileUrl(new URL(redirected)) === current;
+    if (group || !current || !(sameId || alias)) return waiting('address');
+    const tabs = all(document,'[role=tab]').some(n=>n.getClientRects().length &&
+      !n.closest('[role=dialog],[role=feed],[role=article]') &&
+      /^(게시물|정보|posts|about|帖子|简介|关于|投稿|基本データ|基本情報)$/i.test(text(n)));
+    if (!tabs) return waiting('profile');
+  }
   const timeline = mine || !!target;
-  if (!timeline && !home) return result('wait');
+  if (!timeline && !home) return waiting('home');
   const main = one(document,'[role=main],main');
-  if (timeline && (!main || home)) return result('wait');
+  if (timeline && (!main || home)) return waiting('root');
   if (mine && !target &&
       !all(main,'a,[role=button],button').some(n=>/^(프로필 편집|프로필 수정|编辑个人主页|编辑个人资料|プロフィールを編集|edit profile)$/i.test(text(n))))
-    return result('wait');
+    return waiting('owner');
   if (timeline && applyFilter) {
     const status = applyFilter(main);
-    if (status !== 'ok') return result(status);
-  } else if (window.__viewerPostFilter) return result('wait');
+    if (status !== 'ok') return result(status, [], 'filter');
+  } else if (window.__viewerPostFilter) return waiting('filter');
   // The first shortcut is the viewer's own profile, not the author of a story.
   const shortcuts = one(document, '[role=navigation][aria-label="바로가기"],[role=navigation][aria-label="바로 가기"],[role=navigation]:is([aria-label="Shortcuts" i],[aria-label="快捷方式"],[aria-label="ショートカット"])');
   const own = shortcuts && one(shortcuts, 'a[href]');
@@ -88,7 +99,7 @@
   }
   if (accountOnly) return result(profile ? 'ok' : 'wait');
   const feed = timeline ? (one(main,'[role=feed]') || main) : one(document, '[role=feed]');
-  if (!feed) return result('wait');
+  if (!feed) return waiting('feed');
   if (background) background(feed);
   if (scroll) {
     // A single expanded post can be many screens tall. Move past its text
@@ -97,7 +108,7 @@
       .filter(r => r.top < innerHeight && r.bottom > 0);
     const end = visible.reduce((max, r) => Math.max(max, r.bottom), 0);
     window.scrollBy(0, Math.max(innerHeight * .95, end - innerHeight * .2, 450));
-    return result('wait');
+    return waiting('scroll');
   }
   const cards = new Set();
   for (const node of all(feed, '[role=article],[aria-posinset],' + message + ',h2 a,h3 a,h4 a')) {
@@ -259,10 +270,13 @@
     }
     const actions = all(card,'[role=button][aria-label]').map(b=>b.getAttribute('aria-label'));
     const comments = actions.find(s=>/게시물에 댓글 남기기|评论此帖|投稿にコメント|comment on/i.test(s))?.match(/댓글 [\d,.천만]+개|[\d,]+ comments?/i)?.[0] || '';
-    const reacted = actions.find(s=>/게시물.*(공감 취소| 삭제)/.test(s))?.match(/(좋아요|최고예요|힘내요|웃겨요|멋져요|슬퍼요|화나요) (?:공감 취소|삭제)/)?.[1] || '';
+    const primary = all(card,'[role=button][aria-label],button[aria-label]').filter(n=>
+      !n.closest('form,[role=article][aria-label*="댓글"],[role=article][aria-label*="comment" i],[role=article][aria-label*="返信"],[role=article][aria-label*="评论"]') &&
+      viewerReactions.postAction(n.getAttribute('aria-label')));
+    const reacted = primary.length===1 ? viewerReactions.selected(primary[0],false) : '';
     posts.push({card:id, author, comments, reacted, author_url:profileUrl(title), links:destinations, time:time||'', body:parts.filter(Boolean).join('\n'),
       partial:!!partial, url:url?.origin === 'https://www.facebook.com' ? url.href : ''});
   }
-  if (expanding) return result('wait');
+  if (expanding) return waiting('expand');
   return result(posts.length ? 'ok' : 'empty', posts);
 }

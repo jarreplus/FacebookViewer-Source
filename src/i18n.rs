@@ -140,5 +140,12 @@ pub fn reaction(s: &str) -> &str {
 
 pub fn script(source: &str) -> String {
     let labels = serde_json::json!({"photo":photo_label(),"video":video_label(),"missing":text_unavailable(),"unknown":unknown_author(),"attachment":attachment_hint(),"page":page_label(),"group":group_label(),"friend":friend_label(),"all":all_reactions()});
-    format!("((viewerLabels)=>({source}))({labels})")
+    if source.contains("viewerReactions") {
+        format!(
+            "((viewerLabels,viewerReactions)=>({source}))({labels},{})",
+            include_str!("reactions.js")
+        )
+    } else {
+        format!("((viewerLabels)=>({source}))({labels})")
+    }
 }

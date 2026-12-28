@@ -73,7 +73,9 @@ impl App {
             {
                 self.profile = Some(profile);
                 self.play("loaded.wav");
-                if self.discussion.is_some() {
+                if self.info.is_some() {
+                    self.return_info();
+                } else if self.discussion.is_some() {
                     self.return_discussion(false);
                 } else {
                     EnableWindow(self.ui.main, 1);
@@ -87,12 +89,16 @@ impl App {
         self.reset_account();
     }
     unsafe fn clear_session(&mut self) {
+        self.restore_task_page();
+        self.translation.clear();
+        self.watcher.reset();
+        self.tools = Default::default();
+        self.ui.finder.clear();
         self.notices = Default::default();
         self.browser_return = None;
         self.unconfirmed.clear();
         self.mine_dirty = false;
-        self.pending = None;
-        self.retry = Default::default();
+        self.cancel_requests();
         self.discard_author();
         self.profile = None;
         self.removed.clear();
@@ -117,6 +123,10 @@ impl App {
     unsafe fn reset_account(&mut self) {
         trace!("웹 화면 복귀 계정 변경 또는 확인 불가");
         self.stop_loading();
+        self.close_info();
+        if self.favorites.take().is_some() {
+            self.ui.close_favorites();
+        }
         self.clear_session();
         if self.discussion.is_some() {
             self.return_discussion(true);
@@ -161,6 +171,9 @@ impl App {
         self.web.focus();
     }
     unsafe fn resume_timeline(&mut self) {
+        if self.restore_task_page() {
+            return;
+        }
         let Some((_, before)) = self.browser_return else {
             return;
         };
@@ -285,6 +298,10 @@ impl App {
         let previous = self.profile.as_ref().map(|p| &p.key);
         let current = profile.as_ref().map(|p| &p.key);
         if previous != current {
+            self.translation.clear();
+            self.watcher.reset();
+            self.tools = Default::default();
+            self.ui.finder.clear();
             self.notices = Default::default();
             self.unconfirmed.clear();
             self.mine_dirty = false;
@@ -295,6 +312,7 @@ impl App {
                 || !self.other_posts.is_empty()
             {
                 trace!("프로필 변경 또는 확인 불가, 이전 목록 초기화");
+                self.cancel_requests();
                 self.posts.clear();
                 self.other_posts.clear();
                 self.other_position = 0;

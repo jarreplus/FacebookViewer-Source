@@ -1,5 +1,20 @@
 use super::*;
 impl App {
+    pub(crate) unsafe fn discussion_info(&self, focus: HWND) -> Option<Favorite> {
+        let s = self.discussion.as_ref()?;
+        let d = self.ui.discussion;
+        if s.job.as_ref().is_some_and(|job| !job.op.is_paging()) {
+            return None;
+        }
+        match s.view {
+            View::List if focus == d.list.hwnd => s.selected(d).map(Comment::person),
+            View::Detail if focus == d.reader => s.selected(d).map(Comment::person),
+            View::People if focus == d.people.hwnd => {
+                s.people.get(d.people.index()).map(Reactor::person)
+            }
+            _ => None,
+        }
+    }
     pub unsafe fn discussion_message(&mut self, msg: &MSG) -> bool {
         let d = self.ui.discussion;
         let Some(s) = self.discussion.as_mut() else {
@@ -118,6 +133,21 @@ impl App {
                 let ctrl = GetKeyState(VK_CONTROL as i32) < 0;
                 if GetKeyState(VK_MENU as i32) < 0 {
                     return false;
+                }
+                if k == VK_T
+                    && !ctrl
+                    && GetKeyState(VK_SHIFT as i32) >= 0
+                    && ((list && focus == d.list.hwnd)
+                        || (s.view == View::Detail && focus == d.reader))
+                {
+                    if !crate::ui::repeated(msg) && s.job.as_ref().is_none_or(|j| j.op.is_paging())
+                    {
+                        if let Some(row) = s.selected(d) {
+                            let body = row.body.clone();
+                            self.translate_comment(body);
+                        }
+                    }
+                    return true;
                 }
                 // Reuse Escape's navigation and repeat guard only in reading views.
                 // A read-only draft preserved after an account change must stay open.
@@ -366,10 +396,7 @@ impl App {
                     }
                 }
                 (View::People, VK_RETURN | VK_W | VK_P | VK_F7) if focus == d.people.hwnd => {
-                    if let Some(person) = s.people.get(d.people.index()).map(|p| Favorite {
-                        name: p.name.clone(),
-                        url: p.url.clone(),
-                    }) {
+                    if let Some(person) = s.people.get(d.people.index()).map(Reactor::person) {
                         if key != VK_W {
                             s.cancel_paging();
                         }
@@ -643,7 +670,7 @@ impl App {
         }
         true
     }
-    unsafe fn discussion_person(&mut self, person: Favorite, key: u16) {
+    pub(crate) unsafe fn discussion_person(&mut self, person: Favorite, key: u16) {
         let d = self.ui.discussion;
         if !person.valid() || person.is_home() {
             d.error(tr!(cannot_verify_profile_link));

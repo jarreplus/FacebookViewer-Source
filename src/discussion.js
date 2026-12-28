@@ -4,6 +4,32 @@
   const label = n => n?.getAttribute('aria-label')?.trim() || '';
   const text = n => n?.innerText?.trim() || '';
   const norm = s => s.replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim();
+  // Facebook can put a live presence label inside the profile photo link.
+  const presence = /^(?:온라인(?:[ ,·]*현재 활동(?: 중)?)?|(?:현재 |지금 )?활동(?: 중)?|online(?:[ ,·]*active now)?|active now|在线|当前在线|オンライン|現在アクティブ)$/i;
+  const profileName = a => text(a).split(/[\r\n]+/).map(norm)
+    .filter(line=>line && !presence.test(line)).join(' ');
+  const photo = a => !!a.querySelector('svg image, img:not([alt]), img[alt=""]');
+  const commentLink = a => a.search?.includes('comment_id=') && new URLSearchParams(a.search).has('comment_id');
+  function commentAuthor(node, anchors, stamp) {
+    // Ignore mentions in the comment text, including links to the same person.
+    const candidates = [];
+    for (const a of anchors) {
+      if (a===stamp) break;
+      const container = a.closest('div[dir=auto],form,button,[role=button]');
+      if (container && node.contains(container)) continue;
+      const url = profileUrl(a);
+      if (url) candidates.push({a,url,name:profileName(a),photo:photo(a)});
+    }
+    const header = norm(label(node));
+    const named = candidates.filter(c=>c.name && !c.photo);
+    const author = named.find(c=>header.includes(c.name)) ||
+      named.find(c=>commentLink(c.a)) ||
+      named.find(c=>candidates.some(p=>p.photo && p.url===c.url));
+    if (author) return author;
+    // A photo can establish a URL, but its status text is never a name.
+    const avatar = candidates.find(c=>c.photo && commentLink(c.a));
+    return {a:avatar?.a,url:avatar?.url||'',name:viewerLabels.unknown};
+  }
   const requested = new URL(q.url);
   if (location.origin !== 'https://www.facebook.com') return wait();
   if (login()) return result('login');
@@ -17,22 +43,19 @@
   const inRoster=['switchRoster','roster','scrollRoster','closeRoster'].includes(q.op);
   if (!root&&!inRoster) return wait();
   const article = '[role=article][aria-label]';
-  const names = ['좋아요','최고예요','힘내요','웃겨요','멋져요','슬퍼요','화나요'];
-  const english = ['Like','Love','Care','Haha','Wow','Sad','Angry'];
-  const reactions=[names,english,['赞','大爱','关心','哈哈','哇','难过','愤怒'],['いいね！','超いいね！','大切だね','うけるね','すごいね','悲しいね','ひどいね']];
-  const reaction = s => names[reactions.find(row=>row.includes(s))?.indexOf(s)] || '';
+  const {names,reaction,commentAction,postAction,selected}=viewerReactions;
   // A post-level reaction or roster does not need the comment thread.
   const skipRows = inRoster || (!q.id && ['openRoster','hover','picker','aim','react','reacted','dismiss'].includes(q.op));
   const entries = new Map();
   for (const node of skipRows?[]:all(root,article)) {
-    const links = all(node,'a[href*="comment_id="]').filter(a=>a.closest(article)===node);
-    const stamp = links.find(a=>samePath(a) && text(a));
+    const links = all(node,'a[href]').filter(a=>a.closest(article)===node);
+    const stamp = links.find(a=>commentLink(a) && samePath(a) && text(a));
     if (!stamp) continue;
     const params = new URL(stamp.href).searchParams;
     const parent = params.get('comment_id'), reply = params.get('reply_comment_id');
     if (!parent) continue;
     const id = reply || parent;
-    const author = links.find(a=>a!==stamp && text(a) && profileUrl(a));
+    const author = commentAuthor(node,links,stamp);
     const prose = all(node,'div[dir=auto]').filter(el=>el.closest(article)===node &&
       !el.closest('button,[role=button],form') && !el.querySelector('div[dir=auto]'));
     const body = prose.map(text).filter(Boolean).join('\n') ||
@@ -40,9 +63,9 @@
     const actions = buttons(node).filter(n=>n.closest(article)===node);
     const manage = actions.find(n=>n.getAttribute('aria-haspopup')==='menu' &&
       /수정 또는 삭제|编辑或删除|編集または削除|edit or delete/i.test(label(n)));
-    const mine = !!manage && !!q.own && profileUrl(author).toLowerCase()===q.own.toLowerCase();
+    const mine = !!manage && !!q.own && author.url.toLowerCase()===q.own.toLowerCase();
     const count = actions.map(label).find(s=>/^(공감 [\d,.천만]+개|[\d,.]+ reactions)/i.test(s))?.split(', ')[0] || '';
-    const row = {id,parent:reply?parent:'',name:text(author)||viewerLabels.unknown,url:profileUrl(author),
+    const row = {id,parent:reply?parent:'',name:author.name,url:author.url,
       body,time:text(stamp),count,more:'',can_reply:actions.some(n=>/^(답글 달기|回复|返信|Reply)$/i.test(text(n)))};
     row.mine=mine;
     const source=new URL(requested);
@@ -59,14 +82,14 @@
         row.links.push({url:u.href,title:title && !title.startsWith('http')?title+' ('+u.hostname+')':u.href});
       } catch {}
     };
-    for(const a of all(node,'a[href]')){
-      if(a.closest(article)!==node||a===author||a===stamp||a.closest('form,[role=button]')||!text(a)) continue;
+    for(const a of links){
+      if(a===author.a||a===stamp||a.closest('form,[role=button]')||!text(a)) continue;
       if(a.origin===location.origin && (samePath(a)||(profileUrl(a)&&!/^https?:/i.test(text(a))))) continue;
       pushLink(a.href,text(a));
     }
     for(const p of prose) if(!p.querySelector('a[href]'))
       for(const u of text(p).match(/https?:\/\/[^\s<>"']+/gi)||[]) pushLink(u.replace(/[.,!?]+$/,''),'');
-    const mineAction=actions.find(n=>/^(좋아요|최고예요|힘내요|웃겨요|멋져요|슬퍼요|화나요)( 삭제| 취소)?$/.test(label(n))||/^공감 취소/.test(label(n)));
+    const mineAction=actions.find(n=>commentAction(label(n)));
     row.reacted=selected(mineAction,true);
     const age=text(stamp).match(/^(\d+)\s*(초|분|시간|일|주|개월|년|s|m|h|d|w|mo|y)(?: 전)?$/);
     row.age=age?Number(age[1])*({초:1,분:60,시간:3600,일:86400,주:604800,개월:2592000,년:31536000,s:1,m:60,h:3600,d:86400,w:604800,mo:2592000,y:31536000})[age[2]]:/^(방금|Just now)/i.test(text(stamp))?0:null;
@@ -76,7 +99,7 @@
   }
   // Reply expanders are siblings of the comment, not children of its article.
   for (const b of skipRows?[]:buttons(root)) {
-    if (!/^(답글(?: [\d,.천만]+개)? (?:더 |모두 )?보기|(?:view |see )?(?:all |more )?\d* ?repl(?:y|ies))$/i.test(text(b))) continue;
+    if (!/^(답글(?: [\d,.천만]+개)? (?:더 |모두 )?보기|(?:view |see )?(?:all |more )?\d* ?repl(?:y|ies)|查看(?:全部|其他|更多)?\s*[\d,]*\s*(?:条)?回复|(?:返信(?:を|\s*)|他)[\d,]*件?(?:の返信)?(?:を)?(?:さらに|すべて)?見る)$/i.test(text(b))) continue;
     for (let p=b.parentElement;p && p!==root;p=p.parentElement) {
       const owners=[...entries.values()].filter(e=>!e.row.parent && p.contains(e.node));
       if (!owners.length) continue;
@@ -264,21 +287,9 @@
     target.expand.click();
     return result('ok');
   }
-  const matchAction = n => {
-    const s=label(n);
-    if (target) return !!reaction(s.replace(/ (삭제|취소)$/,'')) || /^(공감 취소|取消赞|いいね！を取り消す|Unlike|Remove reaction)/i.test(s);
-    return /게시물에 .+공감 (남기기|취소)|게시물에서 .+ 삭제|게시물.*공감 취소|^(Like|取消赞|いいね！を取り消す|Unlike|Remove reaction) /i.test(s);
-  };
+  const matchAction = n => target ? commentAction(label(n)) : postAction(label(n));
   const actions=(target?.actions || postButtons).filter(matchAction);
   const primary=actions.length===1 ? actions[0] : null;
-  function selected(n,isComment) {
-    const s=label(n).split(/게시물에서? /).pop();
-    const kind=reaction(s) || names.find(v=>s.includes(v)) || english.map((v,i)=>s.includes(v)?names[i]:'').find(Boolean);
-    if (/취소|삭제|取消赞|いいね！を取り消す|Unlike|Remove reaction/i.test(s) || n?.getAttribute('aria-pressed')==='true')
-      return kind || '공감 중';
-    if (isComment && reaction(s) && reaction(s)!=='좋아요') return reaction(s);
-    return '';
-  };
   const current=selected(primary,!!target);
   const picker = dialogs.find(el=>buttons(el).some(n=>/^(공감 닫기|关闭回应|リアクションを閉じる|close reactions)$/i.test(text(n)||label(n))) &&
     buttons(el).filter(n=>reaction(label(n))).length>=2);

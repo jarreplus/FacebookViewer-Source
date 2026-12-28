@@ -36,15 +36,43 @@ enum Kind {
     Friends,
     Pages,
     Groups,
+    Joined,
+    Managed,
+    Received,
+    Sent,
+    Suggested,
 }
 
 impl Kind {
+    fn directory(self) -> &'static [Self] {
+        use Kind::*;
+        match self {
+            Joined | Managed => &[Joined, Managed],
+            Friends | Received | Sent | Suggested => &[Friends, Received, Sent, Suggested],
+            _ => &[],
+        }
+    }
+    fn location(self) -> Option<&'static str> {
+        use Kind::*;
+        match self {
+            Friends => Some("friends/list"),
+            Joined | Managed => Some("groups/joins"),
+            Received | Sent => Some("friends/requests"),
+            Suggested => Some("friends/suggestions"),
+            _ => None,
+        }
+    }
     fn label(self) -> &'static str {
         match self {
             Self::People => tr!(people_results),
             Self::Friends => tr!(my_friends),
             Self::Pages => tr!(page_results),
             Self::Groups => tr!(group_results),
+            Self::Joined => tr!(dir_joined),
+            Self::Managed => tr!(dir_managed),
+            Self::Received => tr!(dir_received),
+            Self::Sent => tr!(dir_sent),
+            Self::Suggested => tr!(dir_suggested),
         }
     }
     fn path(self) -> &'static str {
@@ -53,6 +81,11 @@ impl Kind {
             Self::Friends => "friends",
             Self::Pages => "pages",
             Self::Groups => "groups",
+            Self::Joined => "joined",
+            Self::Managed => "managed",
+            Self::Received => "received",
+            Self::Sent => "sent",
+            Self::Suggested => "suggested",
         }
     }
 }
@@ -66,6 +99,10 @@ enum Request {
 pub struct Search {
     web: Option<Web>,
     query: String,
+    previous: Option<Box<Search>>,
+    from_menu: bool,
+    order: usize,
+    keep: Option<String>,
     kind: Kind,
     automatic: bool,
     people: Vec<Person>,
@@ -79,6 +116,10 @@ impl Default for Search {
         Self {
             web: None,
             query: String::new(),
+            previous: None,
+            from_menu: false,
+            order: 0,
+            keep: None,
             kind: Kind::default(),
             automatic: false,
             people: Vec::new(),
@@ -94,6 +135,12 @@ impl Default for Search {
 }
 
 impl Search {
+    pub(super) fn action_source(&self) -> Option<(&Web, &'static str)> {
+        if !matches!(self.kind, Kind::Sent | Kind::Received | Kind::Suggested) {
+            return None;
+        }
+        Some((self.web.as_ref()?, self.kind.path()))
+    }
     pub fn suspended(&self) -> bool {
         self.return_to_results
     }
@@ -108,7 +155,147 @@ impl Person {
     }
 }
 impl App {
+    pub unsafe fn search_focus(&self) -> windows_sys::Win32::Foundation::HWND {
+        if self.search.kind.directory().is_empty() {
+            self.ui.query
+        } else {
+            self.ui.category
+        }
+    }
+    unsafe fn search_layout(&self) {
+        let u = &self.ui;
+        let kind = self.search.kind;
+        let types = kind.directory();
+        let dir = !types.is_empty();
+        for h in [u.friends, u.pages, u.groups, u.search_submit] {
+            ShowWindow(h, if dir { SW_HIDE } else { SW_SHOW });
+        }
+        for h in [u.category_label, u.category] {
+            ShowWindow(h, if dir { SW_SHOW } else { SW_HIDE });
+        }
+        SendMessageW(u.category, CB_RESETCONTENT, 0, 0);
+        for (i, t) in types.iter().enumerate() {
+            SendMessageW(u.category, CB_ADDSTRING, 0, wide(t.label()).as_ptr() as _);
+            if *t == kind {
+                SendMessageW(u.category, CB_SETCURSEL, i, 0);
+            }
+        }
+        let sort = kind == Kind::Joined;
+        for h in [u.order_label, u.order] {
+            ShowWindow(h, if sort { SW_SHOW } else { SW_HIDE });
+        }
+        SendMessageW(u.order, CB_SETCURSEL, self.search.order, 0);
+        let x = if sort {
+            478
+        } else if dir {
+            284
+        } else {
+            16
+        };
+        MoveWindow(u.prompt, x, 10, 260, 22, 1);
+        MoveWindow(u.query, x, 35, if sort { 206 } else { 260 }, 30, 1);
+        SetWindowTextW(
+            u.prompt,
+            wide(if kind == Kind::Friends {
+                tr!(dir_filter)
+            } else if dir {
+                tr!(dir_find)
+            } else {
+                tr!(search)
+            })
+            .as_ptr(),
+        );
+        SetWindowTextW(u.search, wide(if dir { kind.label() } else { "" }).as_ptr());
+    }
+    pub unsafe fn open_directory(&mut self, groups: bool) {
+        self.next_index = None;
+        if IsWindowVisible(self.ui.search) != 0 {
+            if self
+                .search
+                .previous
+                .as_ref()
+                .is_some_and(|p| p.kind == Kind::Friends)
+            {
+                self.search_back();
+                return;
+            }
+            self.save_search();
+        } else {
+            self.search.from_menu = true;
+            self.ui.show_search(false);
+        }
+        SetWindowTextW(self.ui.query, wide("").as_ptr());
+        self.start_search(Request::New(if groups {
+            Kind::Joined
+        } else {
+            Kind::Friends
+        }));
+        SetFocus(self.ui.category);
+    }
+    unsafe fn pause_search(&mut self) {
+        self.search.position = self.search_index();
+        self.search.query = self.query_text();
+        self.search.pending = None;
+        self.search.pager.cancel();
+        if let Some(w) = &self.search.web {
+            let _ = w.controller.SetIsVisible(false);
+        }
+        self.search.return_to_results = true;
+    }
+    unsafe fn save_search(&mut self) {
+        self.pause_search();
+        let prev = std::mem::take(&mut self.search);
+        self.search.previous = Some(Box::new(prev));
+        self.ui.results.name(self.search.kind.label());
+        SetWindowTextW(
+            self.ui.result_label,
+            wide(self.search.kind.label()).as_ptr(),
+        );
+        self.ui.results.clear();
+    }
+    pub(super) unsafe fn refresh_relations(&mut self) {
+        if !matches!(
+            self.search.kind,
+            Kind::Received | Kind::Suggested | Kind::Sent
+        ) {
+            return;
+        }
+        let pos = self.search_index();
+        self.start_search(Request::New(self.search.kind));
+        self.search.position = pos;
+    }
+    pub unsafe fn search_back(&mut self) {
+        if let Some(prev) = self.search.previous.take() {
+            self.search = *prev;
+            self.resume_search();
+            if self.search.people.is_empty() {
+                SetFocus(self.search_focus());
+            }
+        } else {
+            let menu = self.search.from_menu;
+            self.clear_search();
+            if menu {
+                SetFocus(self.ui.menu);
+            }
+        }
+    }
+    pub unsafe fn result_info(&mut self, web: bool) {
+        if let Some(entry) = self.selected_person() {
+            self.show_info(entry, web);
+        } else {
+            self.ui.search_message(tr!(dir_empty));
+        }
+    }
     pub unsafe fn open_search(&mut self) {
+        if !self.search.kind.directory().is_empty() {
+            if self.search.previous.is_some() {
+                self.search_back();
+                return;
+            }
+            self.save_search();
+            SetWindowTextW(self.ui.query, wide("").as_ptr());
+        }
+        self.search_layout();
         self.next_index = None;
         self.search.return_to_results = false;
         SetWindowTextW(self.ui.search_status, wide("").as_ptr());
@@ -119,6 +306,7 @@ impl App {
             self.ui.hide_search();
         }
         self.search = Search::default();
+        self.search_layout();
         self.ui.results.name(tr!(people_results));
         SetWindowTextW(self.ui.result_label, wide(tr!(people_results)).as_ptr());
         SetWindowTextW(self.ui.query, wide("").as_ptr());
@@ -138,13 +326,7 @@ impl App {
         if IsWindowVisible(self.ui.search) == 0 {
             return;
         }
-        self.search.pager.cancel();
-        self.search.pending = None;
-        self.search.position = self.search_index();
-        self.search.return_to_results = true;
-        if let Some(web) = &self.search.web {
-            let _ = web.controller.SetIsVisible(false);
-        }
+        self.pause_search();
         self.ui.hide_search();
         self.ui.results.clear();
         SetWindowTextW(self.ui.query, wide("").as_ptr());
@@ -155,6 +337,7 @@ impl App {
             if let Some(web) = &self.search.web {
                 let _ = web.controller.SetIsVisible(true);
             }
+            self.search_layout();
             let label = self.search.kind.label();
             self.ui.results.name(label);
             SetWindowTextW(self.ui.result_label, wide(label).as_ptr());
@@ -176,9 +359,10 @@ impl App {
             .to_string()
     }
     pub unsafe fn submit_search(&mut self, button: windows_sys::Win32::Foundation::HWND) {
-        let kind = if button == self.ui.friends {
-            Kind::Friends
-        } else if button == self.ui.pages {
+        if button == self.ui.friends {
+            return self.open_directory(false);
+        }
+        let kind = if button == self.ui.pages {
             Kind::Pages
         } else if button == self.ui.groups {
             Kind::Groups
@@ -202,14 +386,24 @@ impl App {
             }
         } else {
             let query = self.query_text();
-            if !friends && query.is_empty() {
+            if kind.location().is_none() && query.is_empty() {
                 SetFocus(self.ui.query);
                 self.ui.search_message(tr!(enter_a_search_term));
                 return;
             }
             // A new controller isolates navigation and stale responses from the timeline.
-            self.search = Search::default();
-            self.search.kind = kind;
+            self.search = Search {
+                kind,
+                previous: self.search.previous.take(),
+                from_menu: self.search.from_menu,
+                order: if kind == Kind::Joined {
+                    self.search.order
+                } else {
+                    0
+                },
+                ..Default::default()
+            };
+            self.search_layout();
             self.search.automatic = continuing || kind == Kind::People;
             self.ui.results.name(kind.label());
             SetWindowTextW(self.ui.result_label, wide(kind.label()).as_ptr());
@@ -218,8 +412,8 @@ impl App {
                 self.ui.search_message(tr!(cannot_open_search));
                 return;
             };
-            let url = if friends {
-                String::from("https://www.facebook.com/friends/list/")
+            let url = if let Some(path) = kind.location() {
+                format!("https://www.facebook.com/{path}/")
             } else {
                 let mut url = format!("https://www.facebook.com/search/{}/?q=", kind.path());
                 for byte in query.bytes() {
@@ -258,6 +452,7 @@ impl App {
                     tr!(loading_friends)
                 } else {
                     match kind {
+                        _ if kind.location().is_some() => tr!(dir_loading),
                         Kind::Pages => tr!(searching_pages),
                         Kind::Groups => tr!(searching_groups),
                         _ => tr!(searching_people),
@@ -270,6 +465,15 @@ impl App {
         self.end_search(msg, true);
     }
     unsafe fn end_search(&mut self, msg: &str, important: bool) {
+        if let Some(p) = &self.search.pending {
+            trace!(
+                "목록 응답 종류={} 추가={} 경과ms={} 안내={}",
+                self.search.kind.path(),
+                p.is_more,
+                p.started.elapsed().as_millis(),
+                important
+            );
+        }
         self.search.pending = None;
         self.play("loaded.wav");
         trace!(
@@ -286,7 +490,7 @@ impl App {
     pub unsafe fn poll_search(&mut self) {
         let kind = self.search.kind;
         let friends = kind == Kind::Friends;
-        if !friends
+        if kind.location().is_none()
             && self.search.pending.is_some()
             && self.search.people.is_empty()
             && self.query_text() != self.search.query
@@ -320,6 +524,7 @@ impl App {
                 return;
             }
         } else if pending.started.elapsed() > Duration::from_secs(if old == 0 { 20 } else { 8 }) {
+            trace!("목록 시간초과 종류={} 추가={}", kind.path(), is_more);
             self.finish_search(if friends {
                 if old == 0 {
                     tr!(friends_unavailable_check_login_and_retry)
@@ -339,12 +544,14 @@ impl App {
         let Some(rx) = &pending.response else {
             pending.response = web
                 .people(
-                    if friends {
+                    if kind.location().is_some() {
                         None
                     } else {
                         Some(&self.search.query)
                     },
                     kind.path(),
+                    self.search.order,
+                    &self.search.query,
                     pending.scroll,
                 )
                 .ok();
@@ -360,7 +567,17 @@ impl App {
         let Some(result) = result else {
             return;
         };
+        if matches!(result.state.as_str(), "login" | "empty" | "sort-error") {
+            trace!(
+                "목록 진단 종류={} 로그인필요={} 빈목록={} 정렬실패={}",
+                kind.path(),
+                result.state == "login",
+                result.state == "empty",
+                result.state == "sort-error"
+            );
+        }
         match result.state.as_str() {
+            "sort-error" => return self.finish_search(tr!(dir_sort_error)),
             "login" if is_more => {
                 self.search.pending = None;
                 if self.search.pager.cancel() || was_announced {
@@ -394,6 +611,8 @@ impl App {
             "empty" => {
                 return self.finish_search(if friends {
                     tr!(no_friends_to_display)
+                } else if kind.location().is_some() {
+                    tr!(dir_empty)
                 } else {
                     tr!(no_results)
                 })
@@ -456,9 +675,18 @@ impl App {
             loaded.advance_to
         } else {
             self.search.pager.reset();
-            (GetFocus() != self.ui.search_close).then_some(0)
+            let pos = self
+                .search
+                .keep
+                .take()
+                .and_then(|url| self.search.people.iter().position(|p| p.person.url == url))
+                .unwrap_or(self.search.position.min(total.saturating_sub(1)));
+            (GetFocus() != self.ui.search_close).then_some(pos)
         };
-        let unit = if matches!(kind, Kind::Friends | Kind::People) {
+        let unit = if !matches!(
+            kind,
+            Kind::Joined | Kind::Managed | Kind::Groups | Kind::Pages
+        ) {
             tr!(people)
         } else {
             tr!(items)
@@ -486,14 +714,99 @@ impl App {
             return true;
         }
         match k {
-            VK_ESCAPE => {
-                self.clear_search();
+            VK_ESCAPE
+                if [self.ui.category, self.ui.order].contains(&focus)
+                    && SendMessageW(focus, CB_GETDROPPEDSTATE, 0, 0) != 0 =>
+            {
+                return false
+            }
+            VK_ESCAPE | VK_BACK if k == VK_ESCAPE || (plain && focus != self.ui.query) => {
+                self.search_back();
                 self.play_back();
             }
+            VK_TAB | VK_RETURN
+                if focus == self.ui.category && GetKeyState(VK_SHIFT as i32) >= 0 =>
+            {
+                SendMessageW(focus, CB_SHOWDROPDOWN, 0, 0);
+                let i = SendMessageW(focus, CB_GETCURSEL, 0, 0) as usize;
+                if let Some(&next) = self.search.kind.directory().get(i) {
+                    if next != self.search.kind {
+                        SetWindowTextW(self.ui.query, wide("").as_ptr());
+                        self.start_search(Request::New(next));
+                    } else if k == VK_TAB {
+                        crate::ui::tab(self.ui.search, focus);
+                    } else {
+                        SetFocus(self.ui.results.hwnd);
+                    }
+                }
+            }
+            VK_TAB | VK_RETURN if focus == self.ui.order && GetKeyState(VK_SHIFT as i32) >= 0 => {
+                SendMessageW(focus, CB_SHOWDROPDOWN, 0, 0);
+                let i = SendMessageW(focus, CB_GETCURSEL, 0, 0) as usize;
+                if i != self.search.order && i < 5 {
+                    self.search.order = i;
+                    self.start_search(Request::New(Kind::Joined));
+                } else if k == VK_TAB {
+                    SetFocus(self.ui.query);
+                } else {
+                    SetFocus(self.ui.results.hwnd);
+                }
+            }
+            VK_F4 if GetKeyState(VK_MENU as i32) >= 0 => {
+                let status = crate::discussion::text(self.ui.search_status);
+                crate::ui::alert(
+                    self.ui.search,
+                    &format!(
+                        "{} ({})\r\n{}",
+                        self.search.kind.label(),
+                        self.search.people.len(),
+                        status
+                    ),
+                );
+                crate::ui::restore_focus(focus, self.search_focus());
+            }
+            VK_F5 if plain => {
+                let keep = self.selected_person().map(|p| p.url);
+                self.start_search(Request::New(self.search.kind));
+                self.search.keep = keep;
+            }
+            VK_F6 if plain => self.result_info(true),
+            VK_RETURN if focus == self.ui.info_button || focus == self.ui.result_web => {
+                self.result_info(focus == self.ui.result_web)
+            }
+            VK_RETURN if focus == self.ui.query && self.search.kind == Kind::Friends => {
+                self.start_search(Request::New(Kind::Friends))
+            }
+            VK_RETURN if focus == self.ui.query && self.search.kind.location().is_some() => {
+                let q = self.query_text().to_lowercase();
+                if let Some(i) = self
+                    .search
+                    .people
+                    .iter()
+                    .position(|row| row.person.name.to_lowercase().contains(&q))
+                {
+                    self.ui.results.select(i);
+                    SetFocus(self.ui.results.hwnd);
+                } else {
+                    self.ui.search_message(tr!(no_results));
+                }
+            }
             VK_TAB => {
+                if [self.ui.category, self.ui.order].contains(&focus) {
+                    SendMessageW(self.ui.order, CB_SETCURSEL, self.search.order, 0);
+                    if let Some(i) = self
+                        .search
+                        .kind
+                        .directory()
+                        .iter()
+                        .position(|&v| v == self.search.kind)
+                    {
+                        SendMessageW(self.ui.category, CB_SETCURSEL, i, 0);
+                    }
+                }
                 crate::ui::tab(self.ui.search, focus);
             }
-            VK_RETURN if focus == self.ui.search_close => self.clear_search(),
+            VK_RETURN if focus == self.ui.search_close => self.search_back(),
             VK_RETURN if !list => self.submit_search(focus),
             VK_RETURN if list => {
                 if let Some(entry) = self.selected_person() {

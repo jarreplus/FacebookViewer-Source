@@ -6,11 +6,11 @@ use std::{
     thread::{self, JoinHandle},
 };
 use windows_sys::Win32::Media::Audio::{
-    PlaySoundW, SND_ASYNC, SND_FILENAME, SND_FLAGS, SND_NODEFAULT, SND_SYNC,
+    PlaySoundW, SND_FILENAME, SND_FLAGS, SND_NODEFAULT, SND_SYNC,
 };
 
 pub struct Sounds {
-    dir: PathBuf,
+    directory: PathBuf,
     worker: JoinHandle<()>,
     // Only the UI owns a strong reference. Muting invalidates every queued
     // request, even when sound is turned back on before the queue drains.
@@ -30,9 +30,9 @@ impl Sounds {
             }
         });
         Self {
-            dir,
             session: enabled.then(|| Arc::new(())),
             queue,
+            directory: dir,
             worker,
         }
     }
@@ -48,6 +48,9 @@ impl Sounds {
         let _ = self.worker.join();
     }
 
+    pub fn directory(&self) -> &Path {
+        &self.directory
+    }
     pub fn enabled(&self) -> bool {
         self.session.is_some()
     }
@@ -58,7 +61,7 @@ impl Sounds {
         }
         self.session = enabled.then(|| Arc::new(()));
         if !enabled {
-            // Stop any effect already playing, including immediate notifications.
+            // Stop any effect already playing, including the notification chime.
             unsafe {
                 PlaySoundW(null(), null_mut(), 0);
             }
@@ -68,12 +71,6 @@ impl Sounds {
     pub fn play(&self, file: &'static str) {
         if let Some(session) = &self.session {
             let _ = self.queue.send((Arc::downgrade(session), file));
-        }
-    }
-
-    pub fn play_now(&self, file: &'static str) {
-        if self.enabled() {
-            play_file(&self.dir, file, SND_ASYNC);
         }
     }
 }
@@ -95,5 +92,7 @@ fn play_file(dir: &Path, file: &str, mode: SND_FLAGS) {
     };
     if played == 0 {
         trace!("알림음 재생 실패 파일={file}");
+    } else {
+        trace!("알림음 재생 완료 파일={file}");
     }
 }

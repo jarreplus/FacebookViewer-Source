@@ -58,7 +58,7 @@ impl App {
                 self.busy
             );
             // An active batch can provide the next item. Do not interrupt a scrap.
-            if !self.busy && self.pending.is_none() {
+            if !self.busy && self.pending.is_none() && self.requests.is_empty() {
                 self.begin(true);
             }
         }
@@ -88,12 +88,8 @@ impl App {
         if !self.busy {
             self.play("loading.wav");
         }
-        self.cancel_expansion();
-        if self.pending.take().is_some() {
-            trace!("전문 요청 취소 사유=목록변경");
-            self.retry = Default::default();
-            alert(self.ui.main, tr!(list_changed_full_text_request_canceled));
-        }
+        self.cancel_requests();
+        self.wait_reason.clear();
         self.batch = Default::default();
         self.incoming.clear();
         self.published = 0;
@@ -152,8 +148,19 @@ impl App {
                 *start += now.saturating_duration_since(paused.max(*start));
             }
         }
-        if self.pending.is_some() {
+        if let Some((_, _, start)) = self.pending {
             self.fetch_full();
+            if self.busy && self.pending.is_none() {
+                self.start += start.max(self.start).elapsed();
+            }
+            return;
+        }
+        if let Some((index, action, card)) = self.requests.pop_front() {
+            if !self.posts.get(index).is_some_and(|p| p.card == card) {
+                alert(self.ui.main, tr!(list_changed_full_text_request_canceled));
+            } else if !matches!(action, Action::Read) || self.ui.selected() == index {
+                self.perform_post(index, action);
+            }
             return;
         }
         if !self.busy {
@@ -165,7 +172,8 @@ impl App {
 
         if self.start.elapsed() >= LOAD_TIMEOUT && !self.login {
             trace!(
-                "게시물 가져오기 시간 초과 확보={}",
+                "게시물 가져오기 시간 초과 대기={} 확보={}",
+                self.wait_reason,
                 self.published + self.incoming.len()
             );
             if self.published == 0 && self.incoming.is_empty() && !self.append {
@@ -206,6 +214,25 @@ impl App {
         }
     }
     unsafe fn apply(&mut self, mut s: Snapshot) {
+        let reason = match (s.state.as_str(), s.wait.as_str()) {
+            (
+                "wait",
+                r @ ("origin" | "address" | "profile" | "home" | "root" | "owner" | "filter"
+                | "feed" | "scroll" | "expand"),
+            ) => r,
+            ("wait", _) => "unknown",
+            ("empty", _) => "empty",
+            _ => "",
+        };
+        if self.wait_reason != reason {
+            self.wait_reason = reason.into();
+            if !reason.is_empty() && reason != "scroll" {
+                trace!(
+                    "게시물 로딩 대기 단계={reason} 경과_ms={}",
+                    self.start.elapsed().as_millis()
+                );
+            }
+        }
         if self.author.is_none() && matches!(s.state.as_str(), "ok" | "empty") {
             self.observe_profile(s.profile.take());
         }

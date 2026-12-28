@@ -102,6 +102,14 @@ struct Reactor {
     url: String,
     kind: String,
 }
+impl Reactor {
+    fn person(&self) -> Favorite {
+        Favorite {
+            name: self.name.clone(),
+            url: self.url.clone(),
+        }
+    }
+}
 
 #[derive(Default, Deserialize)]
 #[serde(default)]

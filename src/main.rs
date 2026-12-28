@@ -18,6 +18,7 @@ mod events;
 mod favorites;
 mod feed;
 mod filter;
+mod info;
 mod installation;
 mod keyboard;
 mod links;
@@ -25,6 +26,7 @@ mod loading;
 mod navigation;
 mod notices;
 mod pager;
+mod post_tools;
 mod posts;
 mod preferences;
 mod recovery;
@@ -34,7 +36,9 @@ mod search;
 mod settings;
 mod sound;
 mod timeline;
+mod translation;
 mod ui;
+mod watcher;
 mod web;
 use account::Logout;
 use favorites::{Favorite, Favorites};
@@ -98,6 +102,10 @@ struct App {
     discussion: Option<discussion::Discussion>,
     links: Option<links::Session>,
     mine_filter: filter::Filter,
+    translation: translation::Translator,
+    tools: post_tools::Tools,
+    watcher: watcher::Watcher,
+    info: Option<info::Session>,
     search: search::Search,
     favorites: Option<Favorites>,
     author: Option<AuthorTimeline>,
@@ -114,6 +122,8 @@ struct App {
     auto: scrap::AutoScrap,
     history: scrap::History,
     batch: scrap::Batch,
+    wait_reason: String,
+    requests: std::collections::VecDeque<(usize, Action, String)>,
     pending: Option<(usize, Action, Instant)>,
     retry: recovery::Recovery,
     response: Option<Receiver<Option<Snapshot>>>,
@@ -158,6 +168,9 @@ impl App {
     unsafe fn timeline_blocked(&self) -> bool {
         self.removal.is_some()
             || self.account_check.is_some()
+            || self.translation.active()
+            || self.tools.active()
+            || self.info.is_some()
             || self.composer.is_some()
             || self.logout.is_some()
             || self.ai.is_some()
@@ -179,6 +192,7 @@ impl App {
                 .error(tr!(logging_failed_check_space_and_permissions));
         }
         if !self.timeline_blocked() {
+            self.poll_badge();
             if self.ui.notifications {
                 self.poll_notices()
             } else {
@@ -189,10 +203,16 @@ impl App {
         if self.busy || self.pending.is_some() {
             self.paused.get_or_insert_with(Instant::now);
         }
-        if self.removal.is_some() {
+        if self.translation.active() {
+            self.poll_translation();
+        } else if self.tools.active() {
+            self.poll_post_tool();
+        } else if self.removal.is_some() {
             self.poll_removal();
         } else if self.account_check.is_some() {
             self.poll_account();
+        } else if self.info.is_some() {
+            self.poll_info();
         } else if self.composer.is_some() {
             self.poll_compose();
         } else if self.logout.is_some() {
@@ -246,6 +266,10 @@ unsafe fn run() -> Result<i32, Box<dyn std::error::Error>> {
         discussion: None,
         links: None,
         mine_filter: Default::default(),
+        translation: translation::Translator::new(config.translation),
+        tools: Default::default(),
+        watcher: watcher::Watcher::new(config.alerts),
+        info: None,
         search: Default::default(),
         favorites: None,
         author: None,
@@ -269,6 +293,8 @@ unsafe fn run() -> Result<i32, Box<dyn std::error::Error>> {
         batch: Default::default(),
         profile: None,
         auto: config.auto_scrap,
+        wait_reason: String::new(),
+        requests: Default::default(),
         pending: None,
         retry: Default::default(),
         response: None,

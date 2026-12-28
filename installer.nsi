@@ -13,6 +13,7 @@ VIAddVersionKey "ProductName" "Facebook Viewer"
 VIAddVersionKey "FileDescription" "Facebook Viewer Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
 VIAddVersionKey "LegalCopyright" "Facebook Viewer contributors (MIT)"
+!define MUI_PAGE_CUSTOMFUNCTION_SHOW WelcomeAction
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -21,6 +22,22 @@ VIAddVersionKey "LegalCopyright" "Facebook Viewer contributors (MIT)"
 !insertmacro MUI_LANGUAGE "Korean"
 !insertmacro MUI_LANGUAGE "SimpChinese"
 !insertmacro MUI_LANGUAGE "Japanese"
+LangString UpdateButton ${LANG_ENGLISH} "Update"
+LangString UpdateButton ${LANG_KOREAN} "업데이트"
+LangString UpdateButton ${LANG_SIMPCHINESE} "更新"
+LangString UpdateButton ${LANG_JAPANESE} "アップデート"
+LangString UpdateText ${LANG_ENGLISH} "Facebook Viewer is already installed. Choose Update to install version ${VERSION} and keep your settings, favorites and custom sounds."
+LangString UpdateText ${LANG_KOREAN} "Facebook Viewer가 이미 설치되어 있습니다. 업데이트를 선택하면 설정과 즐겨찾기, 기존 효과음을 유지하면서 ${VERSION} 버전을 설치합니다."
+LangString UpdateText ${LANG_SIMPCHINESE} "已安装 Facebook Viewer。选择更新即可安装 ${VERSION} 版，并保留设置、收藏夹和自定义音效。"
+LangString UpdateText ${LANG_JAPANESE} "Facebook Viewer はインストール済みです。アップデートを選ぶと、設定、お気に入り、変更した効果音を保持して ${VERSION} をインストールします。"
+
+Function WelcomeAction
+  IfFileExists "$INSTDIR\facebook-viewer.exe" 0 done
+  GetDlgItem $0 $HWNDPARENT 1
+  ${NSD_SetText} $0 "$(UpdateButton)"
+  ${NSD_SetText} $mui.WelcomePage.Text "$(UpdateText)"
+  done:
+FunctionEnd
 LangString CloseApp ${LANG_ENGLISH} "Close Facebook Viewer and try again. If files are missing, reinstall first."
 LangString CloseApp ${LANG_KOREAN} "Facebook Viewer를 닫고 다시 시도하세요. 프로그램 파일이 없으면 먼저 재설치하세요."
 LangString CloseApp ${LANG_SIMPCHINESE} "请关闭查看器后重试。文件缺失时请先重新安装。"

@@ -14,6 +14,14 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
             _ => {}
         }
         let main = app.ui.main;
+        if app.translation_message(&msg) || app.post_tool_message(&msg) {
+            continue;
+        }
+        if app.info_message(&msg)
+            || (app.info.is_none() && app.account_check.is_none() && app.information_key(&msg))
+        {
+            continue;
+        }
         // A held Escape must not close a second window after focus moves.
         if repeated(&msg)
             && matches!(msg.wParam as u16, VK_ESCAPE | VK_F4 | VK_F5 | VK_F6)
@@ -101,11 +109,11 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
         if msg.hwnd == app.ui.search || IsChild(app.ui.search, msg.hwnd) != 0 {
             match msg.message {
                 RESTORE if GetFocus() == app.ui.search => {
-                    SetFocus(app.ui.query);
+                    SetFocus(app.search_focus());
                     continue;
                 }
                 BACK => {
-                    app.clear_search();
+                    app.search_back();
                     continue;
                 }
                 DISMISS
@@ -117,8 +125,15 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
                     app.submit_search(msg.lParam as _);
                     continue;
                 }
+                DISMISS
+                    if msg.lParam == app.ui.info_button as isize
+                        || msg.lParam == app.ui.result_web as isize =>
+                {
+                    app.result_info(msg.lParam == app.ui.result_web as isize);
+                    continue;
+                }
                 DISMISS if msg.lParam == app.ui.search_close as isize => {
-                    app.clear_search();
+                    app.search_back();
                     continue;
                 }
                 OPEN if msg.lParam == app.ui.results.hwnd as isize => {
@@ -161,14 +176,27 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
             }
         }
         if msg.hwnd == app.ui.settings || IsChild(app.ui.settings, msg.hwnd) != 0 {
+            if msg.message == SELECT && msg.lParam == app.ui.alerts.interval as isize {
+                app.update_alerts();
+                continue;
+            }
+            if msg.message == SELECT && msg.lParam == app.ui.translator.target as isize {
+                app.translation_changed();
+                continue;
+            }
             if msg.message == SELECT && msg.lParam == app.ui.language as isize {
                 app.language_changed();
                 continue;
             }
             if msg.message == WM_KEYDOWN
-                && msg.hwnd == app.ui.language
+                && [
+                    app.ui.language,
+                    app.ui.alerts.interval,
+                    app.ui.translator.target,
+                ]
+                .contains(&msg.hwnd)
                 && matches!(msg.wParam as u16, VK_RETURN | VK_ESCAPE)
-                && SendMessageW(app.ui.language, CB_GETDROPPEDSTATE, 0, 0) != 0
+                && SendMessageW(msg.hwnd, CB_GETDROPPEDSTATE, 0, 0) != 0
             {
                 TranslateMessage(&msg);
                 DispatchMessageW(&msg);
@@ -205,7 +233,9 @@ pub(super) unsafe fn dispatch(app: &mut App) -> bool {
                         if !crate::ui::repeated(&msg) {
                             // Space changes a checkbox. Enter must not toggle it again.
                             let focus = GetFocus();
-                            if focus == app.ui.clear_cache || focus == app.ui.logout {
+                            if [app.ui.sound_folder, app.ui.clear_cache, app.ui.logout]
+                                .contains(&focus)
+                            {
                                 SendMessageW(focus, BM_CLICK, 0, 0);
                             } else {
                                 PostMessageW(app.ui.settings, BACK, 0, 0);

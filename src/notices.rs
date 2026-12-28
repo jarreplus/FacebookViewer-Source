@@ -115,8 +115,7 @@ impl App {
                 return;
             }
             self.stop_loading();
-            self.pending = None;
-            self.retry = Default::default();
+            self.cancel_requests();
             self.notices.saved = Some(Saved {
                 posts: std::mem::take(&mut self.posts),
                 pos: self.ui.selected(),

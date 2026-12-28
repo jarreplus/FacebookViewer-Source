@@ -19,6 +19,13 @@ impl App {
         if focus == self.ui.list && matches!(k, VK_TAB | VK_RETURN | VK_F1 | VK_F3 | VK_F6) {
             self.next_index = None;
         }
+        if focus == self.ui.menu && matches!(k, VK_TAB | VK_RETURN) {
+            let index = SendMessageW(focus, LB_GETCURSEL, 0, 0);
+            if matches!(index, 3 | 4) {
+                self.open_directory(index == 4);
+                return true;
+            }
+        }
         let reading = self.ui.detail || self.ui.helping;
         let reader = self.ui.reading_control();
         match k {
@@ -90,7 +97,7 @@ impl App {
             _ if self.ui.notifications
                 && !reading
                 && (focus == self.ui.list || focus == self.ui.menu)
-                && !matches!(k, VK_TAB | VK_F3) =>
+                && !matches!(k, VK_TAB | VK_F3 | VK_Q | VK_E) =>
             {
                 return self.notice_key(k, plain)
             }

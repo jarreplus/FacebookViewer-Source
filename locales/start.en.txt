@@ -9,7 +9,7 @@ Use the arrow keys to browse. Enter opens a post and Backspace or Esc returns to
 Backspace returns from an author’s timeline to the previous screen and from My timeline to Home. It does nothing on the Home list.
 Backspace closes the links list and returns to the post or comment. From an article opened with D it returns to links. From an article opened with the period key it returns to the post.
 
-Language in version 1.6.0
+Language in version 1.10.1
 From the timeline press F3, then Tab past Clear cache. Select a language with the arrow keys. Restart the viewer.
 Windows default follows your Windows display language at startup. Options are Korean, English, Simplified Chinese and Japanese. Other languages fall back to English.
 This setting applies to the viewer and F1 help. Facebook pages and posts keep their own language.

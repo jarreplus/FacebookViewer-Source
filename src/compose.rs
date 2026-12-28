@@ -253,15 +253,20 @@ impl App {
             return;
         };
         let url = self.author_url();
-        if url.contains("/groups/") || url.contains("/pages/") {
+        if url.contains("/pages/") {
             alert(self.ui.main, tr!(only_personal_timelines_support_writing));
             return;
         }
         let own = profile.url();
         let (target, title) = match &self.author {
-            Some(a) if !own.as_ref().is_some_and(|u| u.eq_ignore_ascii_case(url)) => {
-                (a.url.clone(), tr!(s_timeline, a.name))
-            }
+            Some(a) if !own.as_ref().is_some_and(|u| u.eq_ignore_ascii_case(url)) => (
+                a.url.clone(),
+                if a.url.contains("/groups/") {
+                    format!("{} — {}", tr!(group_label), a.name)
+                } else {
+                    tr!(s_timeline, a.name)
+                },
+            ),
             _ => (String::new(), tr!(my_timeline).into()),
         };
         let Ok(web) = Web::facebook(self.ui.browser, &self.settings) else {

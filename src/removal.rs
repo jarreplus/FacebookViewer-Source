@@ -93,8 +93,7 @@ impl App {
             response: None,
         });
         self.next_index = None;
-        self.pending = None;
-        self.retry = Default::default();
+        self.cancel_requests();
         self.ui.say(tr!(checking_ownership_and_delete_permission));
         self.play("loading.wav");
         EnableWindow(self.ui.main, 0);

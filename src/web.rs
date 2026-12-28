@@ -9,6 +9,8 @@ use windows::{
 #[derive(serde::Deserialize)]
 pub struct Snapshot {
     pub state: String,
+    #[serde(default)]
+    pub wait: String,
     pub posts: Vec<Post>,
     pub profile: Option<crate::scrap::Profile>,
 }
@@ -21,7 +23,14 @@ pub(crate) const FACEBOOK: &str = concat!(
     ")"
 );
 mod media;
+#[derive(Default)]
+struct Redirect {
+    id: u64,
+    source: String,
+    destination: String,
+}
 pub struct Web {
+    redirect: std::rc::Rc<std::cell::RefCell<Redirect>>,
     media: media::Media,
     pub controller: ICoreWebView2Controller,
     pub view: ICoreWebView2,
@@ -41,11 +50,58 @@ impl Web {
         parent: windows_sys::Win32::Foundation::HWND,
         settings: &Path,
     ) -> std::result::Result<Self, Box<dyn std::error::Error>> {
-        Self::new(HWND(parent), &settings.with_file_name("Browser"))
+        let web = Self::new(HWND(parent), &settings.with_file_name("Browser"))?;
+        // A numeric profile can redirect to a username. Only trust a redirect
+        // recorded by WebView2 in the very same top-level navigation.
+        let redirect = web.redirect.clone();
+        let mut token = 0;
+        web.view.add_NavigationStarting(
+            &NavigationStartingEventHandler::create(Box::new(move |_, args| {
+                if let Some(a) = args {
+                    let mut id = 0;
+                    let mut redirected = Default::default();
+                    let mut uri = windows::core::PWSTR::null();
+                    a.NavigationId(&mut id)?;
+                    a.IsRedirected(&mut redirected)?;
+                    a.Uri(&mut uri)?;
+                    let uri = take_pwstr(uri);
+                    let mut state = redirect.borrow_mut();
+                    if !redirected.as_bool() {
+                        *state = Redirect {
+                            id,
+                            source: uri,
+                            destination: String::new(),
+                        };
+                    } else if state.id == id {
+                        if uri.starts_with("https://www.facebook.com/") {
+                            state.destination = uri;
+                        } else {
+                            *state = Default::default();
+                        }
+                    }
+                }
+                Ok(())
+            })),
+            &mut token,
+        )?;
+        Ok(web)
     }
     pub unsafe fn new(
         parent: HWND,
         profile: &Path,
+    ) -> std::result::Result<Self, Box<dyn std::error::Error>> {
+        Self::create(parent, profile, false)
+    }
+    pub(crate) unsafe fn private(
+        parent: HWND,
+        profile: &Path,
+    ) -> std::result::Result<Self, Box<dyn std::error::Error>> {
+        Self::create(parent, profile, true)
+    }
+    unsafe fn create(
+        parent: HWND,
+        profile: &Path,
+        private: bool,
     ) -> std::result::Result<Self, Box<dyn std::error::Error>> {
         let path = HSTRING::from(profile.as_os_str());
         let (tx, rx) = mpsc::channel();
@@ -64,6 +120,14 @@ impl Web {
         let (tx, rx) = mpsc::channel();
         CreateCoreWebView2ControllerCompletedHandler::wait_for_async_operation(
             Box::new(move |handler| {
+                if private {
+                    let env = env.cast::<ICoreWebView2Environment10>()?;
+                    let options = env.CreateCoreWebView2ControllerOptions()?;
+                    options.SetIsInPrivateModeEnabled(true)?;
+                    return env
+                        .CreateCoreWebView2ControllerWithOptions(parent, &options, &handler)
+                        .map_err(Error::from);
+                }
                 env.CreateCoreWebView2Controller(parent, &handler)
                     .map_err(Error::from)
             }),
@@ -101,6 +165,7 @@ impl Web {
             trace!("WebView2 장애 감시 등록 실패 코드={:?}", e.code());
         }
         let web = Self {
+            redirect: Default::default(),
             controller,
             view,
             media: Default::default(),
@@ -127,6 +192,9 @@ impl Web {
             right,
             bottom,
         });
+    }
+    pub(crate) unsafe fn visible(&self, on: bool) {
+        let _ = self.controller.SetIsVisible(on);
     }
     pub unsafe fn focus(&self) {
         let _ = self
@@ -190,16 +258,20 @@ impl Web {
         &self,
         query: Option<&str>,
         kind: &str,
+        order: usize,
+        filter: &str,
         more: bool,
     ) -> windows::core::Result<mpsc::Receiver<Option<crate::search::Results>>> {
         let script = format!(
-            "({})({}, {}, {}, {}, {})",
+            "({})({}, {}, {}, {}, {}, {}, {})",
             crate::i18n::script(include_str!("people.js")),
             serde_json::json!(query),
             more,
             include_str!("profile_url.js"),
             serde_json::json!(kind),
-            FACEBOOK
+            FACEBOOK,
+            order,
+            serde_json::json!(filter)
         );
         self.read_page(script)
     }
@@ -221,8 +293,17 @@ impl Web {
         } else {
             "null".to_string()
         };
+        let navigation = self.redirect.borrow();
+        let redirected = if !author.is_empty()
+            && navigation.source.trim_end_matches('/') == author.trim_end_matches('/')
+        {
+            navigation.destination.as_str()
+        } else {
+            ""
+        };
+        let redirected = serde_json::json!(redirected);
         format!(
-            "({})({}, {}, {}, {}, {}, {}, {},null,false,{})",
+            "({})({}, {}, {}, {}, {}, {}, {},null,false,{},{redirected})",
             crate::i18n::script(include_str!("feed.js")),
             scroll,
             mine,

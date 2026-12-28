@@ -95,6 +95,7 @@ impl App {
                 return;
             }
         }
+        self.translation.clear();
         trace!("캐시 삭제 시작 자동={closing} 이전_바이트={before} Facebook_바이트={browser} 기사_바이트={reader} ChatGPT_바이트={chat}");
         let mut job = Job {
             before,

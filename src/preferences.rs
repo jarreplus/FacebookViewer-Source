@@ -20,12 +20,28 @@ impl App {
     pub(super) unsafe fn preferences(&mut self, open: bool) {
         trace!("설정 창 표시={open}");
         if open {
+            self.ui.alerts.show(self.watcher.options);
+            self.ui.translator.select(self.translation.target);
             self.ui.auto_checks(self.auto);
         }
         self.ui
             .preferences(open, self.sounds.enabled(), self.preview);
     }
     pub(super) unsafe fn setting(&mut self, control: isize) {
+        if control == self.ui.sound_folder as isize {
+            let dir = self.sounds.directory();
+            if let Err(e) = std::fs::create_dir_all(dir) {
+                trace!("소리 폴더 준비 실패 오류={:?}", e.kind());
+                alert(self.ui.settings, tr!(cannot_open_folder_in_explorer));
+            } else {
+                Ui::open_folder(self.ui.settings, dir, "소리");
+            }
+            return;
+        }
+        if self.ui.alerts.is_button(control) {
+            self.update_alerts();
+            return;
+        }
         if control == self.ui.auto_a as isize || control == self.ui.auto_s as isize {
             let auto = scrap::AutoScrap {
                 append: SendMessageW(self.ui.auto_a, BM_GETCHECK, 0, 0) != 0,
@@ -105,7 +121,7 @@ impl App {
             self.preferences(false);
         } else if control == self.ui.logout as isize {
             trace!("로그아웃 버튼 선택");
-            self.sounds.play_now("logout.wav");
+            self.sounds.play("logout.wav");
             if MessageBoxW(
                 self.ui.settings,
                 wide(tr!(log_out_of_facebook_clear_viewer_cookies)).as_ptr(),

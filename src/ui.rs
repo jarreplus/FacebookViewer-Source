@@ -198,6 +198,14 @@ pub struct Ui {
     pub links: crate::links::Dialog,
     pub compose: crate::compose::Dialog,
     pub filter: crate::filter::Dialog,
+    pub info: crate::info::Dialog,
+    pub category: HWND,
+    pub order: HWND,
+    pub order_label: HWND,
+    pub category_label: HWND,
+    pub prompt: HWND,
+    pub info_button: HWND,
+    pub result_web: HWND,
     pub search: HWND,
     pub query: HWND,
     pub friends: HWND,
@@ -214,8 +222,12 @@ pub struct Ui {
     pub favorite_close: HWND,
     favorite_label: HWND,
     favorite_previous: HWND,
+    pub translator: crate::translation::Dialog,
+    pub finder: crate::post_tools::Finder,
     pub settings: HWND,
+    pub alerts: crate::watcher::Controls,
     pub sound: HWND,
+    pub sound_folder: HWND,
     pub voice: HWND,
     pub voice_enabled: bool,
     pub full: HWND,
@@ -320,7 +332,39 @@ impl Ui {
         let compose =
             crate::compose::Dialog::new(dialog(tr!(label_create_post), 720, 480), control);
         let filter = crate::filter::Dialog::new(dialog(tr!(post_filter), 510, 414), control);
+        let info = crate::info::Dialog::new(
+            dialog(tr!(info_title), 700, 465),
+            dialog(crate::web_title(), 1050, 760),
+            control,
+        );
         let search = dialog("", 730, 500);
+        let category_label = control(search, "Static", tr!(dir_kind), 0);
+        let categories = control(
+            search,
+            "ComboBox",
+            "",
+            WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST as u32,
+        );
+        MoveWindow(category_label, 16, 10, 240, 22, 1);
+        MoveWindow(categories, 16, 35, 254, 200, 1);
+        let order_label = control(search, "Static", tr!(dir_order), 0);
+        let order = control(
+            search,
+            "ComboBox",
+            "",
+            WS_TABSTOP | WS_VSCROLL | CBS_DROPDOWNLIST as u32,
+        );
+        MoveWindow(order_label, 280, 10, 186, 22, 1);
+        MoveWindow(order, 280, 35, 186, 190, 1);
+        for name in [
+            tr!(dir_default),
+            tr!(dir_alpha),
+            tr!(dir_visit),
+            tr!(dir_new),
+            tr!(dir_old),
+        ] {
+            SendMessageW(order, CB_ADDSTRING, 0, wide(name).as_ptr() as _);
+        }
         let prompt = control(search, "Static", tr!(search), WS_VISIBLE);
         let query = control(
             search,
@@ -370,6 +414,10 @@ impl Ui {
                     | LBS_NOINTEGRALHEIGHT as u32,
             )
         });
+        let info_button = category(tr!(info_button));
+        let result_web = category(tr!(web_f6));
+        MoveWindow(info_button, 16, 410, 150, 32, 1);
+        MoveWindow(result_web, 180, 410, 165, 32, 1);
         let search_status = control(search, "Static", "", WS_VISIBLE);
         let search_close = control(
             search,
@@ -386,6 +434,7 @@ impl Ui {
         MoveWindow(results.hwnd, 16, 100, 674, 255, 1);
         MoveWindow(search_status, 16, 365, 674, 36, 1);
         MoveWindow(search_close, 574, 410, 116, 32, 1);
+        let finder = crate::post_tools::Finder::new(dialog(tr!(pt_find), 520, 208), control);
         let settings = dialog(tr!(facebook_viewer_settings), 440, 1);
         let favorites = dialog(tr!(favorite_timelines), 500, 420);
         let favorite_label = control(favorites, "Static", tr!(favorites), WS_VISIBLE);
@@ -419,20 +468,18 @@ impl Ui {
         MoveWindow(favorite_list.hwnd, 16, 38, 448, 242, 1);
         MoveWindow(hints, 16, 290, 448, 24, 1);
         MoveWindow(favorite_close, 348, 326, 116, 32, 1);
-        let mut y = 14;
-        let mut option = |name, style: i32| {
-            let h = control(
+        let option = |name, style: i32| {
+            control(
                 settings,
                 "Button",
                 name,
                 WS_VISIBLE | WS_TABSTOP | style as u32,
-            );
-            MoveWindow(h, 18, y, 384, 34, 1);
-            y += 44;
-            h
+            )
         };
         let sound = option(tr!(sounds), BS_AUTOCHECKBOX);
+        let sound_folder = option(tr!(sound_folder), BS_PUSHBUTTON);
         let voice = option(tr!(spoken_announcements), BS_AUTOCHECKBOX);
+        let alerts = crate::watcher::Controls::new(settings, control);
         let full = option(tr!(load_full_text_off_for_90_character), BS_AUTOCHECKBOX);
         let auto_a = option(tr!(auto_save_a_append_to_scrap_txt), BS_AUTOCHECKBOX);
         let auto_s = option(tr!(auto_save_s_new_file_per_post), BS_AUTOCHECKBOX);
@@ -451,18 +498,32 @@ impl Ui {
                 SendMessageW(language_box, CB_SETCURSEL, index, 0);
             }
         }
+        let translator = crate::translation::Dialog::new(
+            dialog(tr!(gt_translate), 760, 500),
+            dialog(tr!(gt_translate), 1120, 850),
+            settings,
+            control,
+        );
         // Add new settings above this footer. Creation order also defines Tab order.
         let diagnostics = option(tr!(diagnostic_logging), BS_AUTOCHECKBOX);
         let logout = option(tr!(log_out_of_facebook), BS_PUSHBUTTON);
         let done = option(tr!(close), BS_PUSHBUTTON);
-        // Reserve space above diagnostics without changing the tab order.
-        let row = y - 3 * 44;
-        MoveWindow(language_label, 18, row, 384, 24, 1);
-        MoveWindow(language_box, 18, row + 25, 384, 190, 1);
-        y += 60;
-        for (i, button) in [diagnostics, logout, done].iter().enumerate() {
-            MoveWindow(*button, 18, row + 60 + 44 * i as i32, 384, 34, 1);
-        }
+        let mut y = 10;
+        let rows = |y: &mut i32, buttons: &[HWND]| {
+            for b in buttons {
+                MoveWindow(*b, 18, *y, 384, 32, 1);
+                *y += 37;
+            }
+        };
+        rows(&mut y, &[sound, sound_folder, voice]);
+        y = alerts.layout(y);
+        rows(&mut y, &[full, auto_a, auto_s, clear_cache]);
+        MoveWindow(language_label, 18, y, 384, 24, 1);
+        MoveWindow(language_box, 18, y + 25, 384, 190, 1);
+        y += 57;
+        translator.layout(y);
+        y += 57;
+        rows(&mut y, &[diagnostics, logout, done]);
         SetWindowPos(
             settings,
             null_mut(),
@@ -535,6 +596,9 @@ impl Ui {
             0,
             wide(tr!(notifications)).as_ptr() as _,
         );
+        for label in [tr!(dir_friends), tr!(dir_groups)] {
+            SendMessageW(menu, LB_ADDSTRING, 0, wide(label).as_ptr() as _);
+        }
         SendMessageW(menu, LB_SETCURSEL, 0, 0);
         Self {
             discussion,
@@ -542,6 +606,14 @@ impl Ui {
             links,
             compose,
             filter,
+            info,
+            category: categories,
+            order,
+            order_label,
+            category_label,
+            prompt,
+            info_button,
+            result_web,
             search,
             query,
             friends,
@@ -558,8 +630,12 @@ impl Ui {
             favorite_close,
             favorite_label,
             favorite_previous: list,
+            translator,
+            finder,
+            alerts,
             settings,
             sound,
+            sound_folder,
             voice,
             voice_enabled,
             full,
@@ -854,8 +930,6 @@ impl Ui {
         );
     }
     pub unsafe fn open_scrap_folder(&self, profile: Option<&crate::scrap::Profile>) {
-        use std::os::windows::ffi::OsStrExt;
-        use windows_sys::Win32::UI::Shell::ShellExecuteW;
         let dir = match crate::scrap::directory(profile) {
             Ok(dir) => dir,
             Err(e) => {
@@ -863,9 +937,14 @@ impl Ui {
                 return alert(self.main, &tr!(cannot_prepare_save_folder, e));
             }
         };
+        Self::open_folder(self.main, &dir, "스크랩");
+    }
+    pub(crate) unsafe fn open_folder(owner: HWND, dir: &std::path::Path, kind: &str) {
+        use std::os::windows::ffi::OsStrExt;
+        use windows_sys::Win32::UI::Shell::ShellExecuteW;
         let path: Vec<u16> = dir.as_os_str().encode_wide().chain([0]).collect();
         let result = ShellExecuteW(
-            self.main,
+            owner,
             wide("open").as_ptr(),
             path.as_ptr(),
             null(),
@@ -873,10 +952,10 @@ impl Ui {
             SW_SHOWNORMAL,
         ) as usize;
         if result <= 32 {
-            trace!("스크랩 폴더 열기 실패 코드={result}");
-            alert(self.main, tr!(cannot_open_folder_in_explorer));
+            trace!("{kind} 폴더 열기 실패 코드={result}");
+            alert(owner, tr!(cannot_open_folder_in_explorer));
         } else {
-            trace!("스크랩 폴더 열기 요청 성공");
+            trace!("{kind} 폴더 열기 요청 성공");
         }
     }
 }

@@ -11,7 +11,10 @@
   };
   const main = document.querySelector('[role=main],main');
   if (!main) return status('wait');
-  if (target) {
+  const group = target && new URL(target).pathname.startsWith('/groups/');
+  if (group) {
+    if (location.pathname.replace(/\/$/,'').toLowerCase() !== new URL(target).pathname.toLowerCase()) return status('target');
+  } else if (target) {
     if (profileUrl(location).toLowerCase() !== target.toLowerCase()) return status('target');
   } else {
     if (!['/', '/home.php'].includes(location.pathname)) return status('wait');
@@ -59,7 +62,7 @@
   if (request.action && (!step?.ready || step.sent)) return status('changed');
   if (!step) {
     if (dialogs.some(d => d.querySelector('[contenteditable=true]'))) return status('blocked');
-    const pattern = target ? /님에게 글을 남|^write something to /i : /무슨 생각|你在想什么|今なにしてる|what.s on your mind/i;
+    const pattern = group ? /^(글쓰기|글을 써보세요|write something|写点什么|投稿する|テキストを入力)(?:\.{3}|…)?$/i : target ? /님에게 글을 남|^write something to |^(?:给|向).+?(?:留言|写点什么)|.+(?:さんに|さんのタイムラインに)(?:何か|投稿|メッセージ)/i : /무슨 생각|你在想什么|今なにしてる|what.s on your mind/i;
     const matches = buttons(main).filter(b => !b.closest('[role=article],[role=feed],article') &&
       !b.matches('[aria-disabled=true],:disabled') && pattern.test(text(b)) && text(b).length < 120);
     if (matches.length !== 1) return status('missing');
@@ -122,12 +125,25 @@
   const editor = d.querySelector('[role=textbox][contenteditable=true]');
   if (!step.pasted && clean(editor.innerText)) return status('draft');
   const links = all(d,'a[href]').filter(a => profileUrl(a));
-  if (!links.some(a => key(a.href) === account && /타임라인|时间线|タイムライン|timeline/i.test(label(a)))) return status('actor');
-  if (target && !/님에게|님께|write something/i.test(label(editor)+' '+editor.getAttribute('aria-placeholder'))) return status('recipient');
+  if (!links.some(a => key(a.href) === account && (group || /타임라인|时间线|タイムライン|timeline/i.test(label(a))))) return status('actor');
+  if (target && !group && !/님에게|님께|write something|(?:给|向).+?(?:留言|写点什么)|.+(?:さんに|さんのタイムラインに)(?:何か|投稿|メッセージ)/i.test(label(editor)+' '+editor.getAttribute('aria-placeholder'))) return status('recipient');
   const scope = buttons(d).find(b => /^(공개 범위 수정|编辑受众|编辑隐私设置|公開範囲を編集|Edit privacy|Edit audience)/i.test(label(b)));
   if (!scope) return status('scope');
   const current = label(scope).replace(/^(공개 범위 수정|编辑受众|编辑隐私设置|公開範囲を編集|Edit privacy|Edit audience)[.:,\s]*/i,'').trim() || text(scope);
   if (!current || /^(공개 범위 수정|编辑受众|编辑隐私设置|公開範囲を編集|Edit privacy|Edit audience)$/i.test(current)) return status('scope');
+  if (group) {
+    // A single, fixed group audience and the signed-in author are mandatory at each step.
+    if (!scope.matches('[aria-disabled=true],:disabled') ||
+        !/공개 그룹|공개그룹|公开小组|私密小组|公開グループ|非公開グループ|public group|private group/i.test(current)) return status('scope');
+    const anonymous = all(d,'[role=switch],[aria-pressed],input[type=checkbox]').find(n=>
+      /익명|anonymous|匿名/i.test(label(n)+' '+text(n.parentElement)));
+    if (anonymous && !(anonymous.matches('[aria-checked=false],[aria-pressed=false]') ||
+         (anonymous.matches('input[type=checkbox]')&&!anonymous.checked))) return status('actor');
+    if (/익명 참여자|익명 멤버|anonymous participant|anonymous member|匿名成员|匿名メンバー/i.test(label(editor))) return status('actor');
+    if (step.groupDialog && step.groupDialog!==d) return status('changed');
+    step.groupDialog=d;
+    if (request.action && current!==step.original) return status('scope');
+  }
   if (request.action) {
     const normalize = s => s.replace(/^친구만$/, '친구');
     if (request.scope === step.initial ? current !== step.original :
