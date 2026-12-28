@@ -18,6 +18,7 @@ mod events;
 mod favorites;
 mod feed;
 mod filter;
+mod installation;
 mod keyboard;
 mod links;
 mod loading;
@@ -210,13 +211,18 @@ impl App {
 unsafe fn run() -> Result<i32, Box<dyn std::error::Error>> {
     let exe = std::env::current_exe()?;
     let root = exe.parent().ok_or(tr!(executable_not_found))?;
-    let dir = root.join("ViewerData");
+    let _instance = installation::lock()?;
+    let data = installation::data_root(root)?;
+    if let Some(code) = installation::maintenance(&data, root)? {
+        return Ok(code);
+    }
+    let dir = data.join("ViewerData");
     std::fs::create_dir_all(&dir)?;
     let settings = dir.join("settings.json");
     let config = settings::load(&settings)
         .map_err(|e| tr!(cannot_load_viewerdata_check_settings_json_and, e))?;
     i18n::init(config.language);
-    if diagnostics::init(root, config.diagnostics).is_err() {
+    if diagnostics::init(&data, config.diagnostics).is_err() {
         alert(null_mut(), tr!(cannot_open_log_check_permissions_and_space));
     }
     CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;

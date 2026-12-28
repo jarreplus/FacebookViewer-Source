@@ -6,4 +6,6 @@ ViewerData/
 /browser-profile/
 /sessions/
 /credentials/
-/diagnostic.log
+diagnostic.log
+diagnostic.previous.log
+portable.ini

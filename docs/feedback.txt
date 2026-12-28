@@ -2,7 +2,7 @@
 
 1. 실행이나 로그인이 되지 않을 때
 
-ZIP 안에서 바로 실행했다면 먼저 ‘모두 압축 풀기’를 선택하세요.
+설치 파일을 실행한 뒤 시작 메뉴에서 Facebook Viewer를 여세요.
 facebook-viewer.exe 옆에 WebView2Loader.dll, ViewerTimeline.dll과 sounds 폴더가 있어야 합니다.
 파일을 만들 수 있는 폴더인지, Microsoft Edge WebView2 런타임이 설치되어 있는지 확인하세요.
 Facebook에서 추가 인증을 요청하면 뷰어의 로그인 창에서 직접 진행하세요.
@@ -35,7 +35,7 @@ Facebook 화면 구성이나 공개 범위에 따라 일부 글과 링크가 빠
 프로그램을 전달한 분에게 아래 항목을 알려 주세요.
 실제 게시물이나 알림 내용 없이도 문제를 설명할 수 있습니다.
 
-앱 버전 또는 ZIP 파일 이름
+앱 버전 또는 설치 파일 이름
 Windows 버전
 스크린 리더 이름과 버전
 문제가 생긴 시각과 화면
@@ -50,7 +50,7 @@ F4에서 게시물 수가 늘어난 것을 확인했지만 선택은 이전 마�
 6. 진단 로그가 필요한 경우
 
 F3에서 ‘진단 로그 기록’을 켜고 문제를 한 번 재현한 뒤 다시 끄세요.
-실행 파일 옆 diagnostic.log에 기록이 누적됩니다. 직전 로그는 diagnostic.previous.log입니다.
+포터블 모드에서는 실행 파일 옆 diagnostic.log를 확인하세요. 설치형에서는 %LOCALAPPDATA%\FacebookViewer\diagnostic.log에 기록이 누적됩니다. 직전 로그는 diagnostic.previous.log입니다.
 기록을 꺼도 기존 파일은 남습니다. 공유 전에는 해당 시각 전후의 필요한 줄만 골라 확인하세요.
 로그 전체, ViewerData 폴더, 스크랩 파일과 본문이 보이는 화면은 보내지 마세요.
 비밀번호, 인증 코드, 사용자 이름, 검색어와 링크 등 개인 정보는 제외하세요.

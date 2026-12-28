@@ -48,6 +48,44 @@ try {
     $metadata = cargo metadata --no-deps --locked --format-version 1 | ConvertFrom-Json
     if ($LASTEXITCODE) { throw 'Cannot determine release version' }
     $version = $metadata.packages[0].version
+    $setup = "FacebookViewer-$version-Setup-x64.exe"
+    $payload = Join-Path $PSScriptRoot 'target\setup-files'
+    $install = @()
+    $uninstall = @()
+    $dirs = @()
+    $package = [ordered]@{}
+    foreach ($entry in $files.GetEnumerator()) {
+        $relative = $entry.Key.Replace('/', '\')
+        $path = Join-Path $payload $relative
+        $parent = Split-Path $path
+        New-Item -ItemType Directory -Force -Path $parent | Out-Null
+        if ($relative.EndsWith('.txt')) {
+            $body = [IO.File]::ReadAllText((Resolve-Path -LiteralPath $entry.Value).Path) -replace '\r?\n', [Environment]::NewLine
+            [IO.File]::WriteAllText($path, "Facebook Viewer $version`r`n`r`n$body", [Text.UTF8Encoding]::new($true))
+            $package[$entry.Key] = $path
+        } else {
+            Copy-Item -LiteralPath $entry.Value -Destination $path -Force
+        }
+        $sub = Split-Path $relative -Parent
+        if ($sub) { $dirs += $sub }
+        $install += 'SetOutPath "$INSTDIR\' + $sub + '"'
+        if ($sub -eq 'sounds') { $install += 'SetOverwrite off' }
+        $install += 'File "target\setup-files\' + $relative + '"'
+        if ($sub -eq 'sounds') { $install += 'SetOverwrite on' }
+        $uninstall += 'Delete "$INSTDIR\' + $relative + '"'
+    }
+    $uninstall += 'IfErrors failed'
+    foreach ($sub in (($dirs + 'docs') | Sort-Object -Unique -Descending)) {
+        $uninstall += 'RMDir "$INSTDIR\' + $sub + '"'
+    }
+    $uninstall += 'ClearErrors'
+    Set-Content target\install-files.nsh -Encoding UTF8 -Value $install
+    Set-Content target\uninstall-files.nsh -Encoding UTF8 -Value $uninstall
+    & makensis /V2 /INPUTCHARSET UTF8 "/DVERSION=$version" installer.nsi
+    if ($LASTEXITCODE) { throw 'NSIS installer build failed' }
+    $package[$setup] = Join-Path $PSScriptRoot "target\$setup"
+    Write-Output "Built $setup"
+    Write-Output "SHA256 $((Get-FileHash -LiteralPath $package[$setup]).Hash)"
     $folder = "FacebookViewer-$version-win-x64"
     $dest = Join-Path $PSScriptRoot "target\$folder.zip"
     $temp = "$dest.$([guid]::NewGuid()).tmp"
@@ -56,20 +94,8 @@ try {
         # Only package the named files, never a running app's data directory.
         $zip = [IO.Compression.ZipFile]::Open($temp, 'Create', [Text.Encoding]::UTF8)
         try {
-            foreach ($entry in $files.GetEnumerator()) {
-                $path = (Resolve-Path -LiteralPath $entry.Value).Path
-                $key = "$folder/$($entry.Key)"
-                if ($key.EndsWith('.txt')) {
-                    $body = [IO.File]::ReadAllText($path) -replace '\r?\n', [Environment]::NewLine
-                    $writer = [IO.StreamWriter]::new($zip.CreateEntry($key).Open(), [Text.UTF8Encoding]::new($true))
-                    try {
-                        $writer.WriteLine("Facebook Viewer $version")
-                        $writer.WriteLine()
-                        $writer.Write($body)
-                    } finally { $writer.Dispose() }
-                } else {
-                    [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $path, $key)
-                }
+            foreach ($entry in $package.GetEnumerator()) {
+                [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $entry.Value, "$folder/$($entry.Key)")
             }
         } finally { $zip.Dispose() }
         Copy-Item -LiteralPath $temp -Destination $dest -Force

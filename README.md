@@ -1,10 +1,24 @@
-# Facebook Viewer 1.4.0 — Windows 64비트 포터블 배포판
+# Facebook Viewer 1.6.0 — Windows 64비트 설치형 및 포터블 모드
 
 Keyboard and screen reader access to Facebook for Windows. [English](locales/start.en.txt) · [简体中文](locales/start.zh-Hans.txt) · [日本語](locales/start.ja.txt) · [한국어](docs/start.txt)
 
-1.4.0에서 달라진 점은 [릴리스 노트](docs/release-notes.txt)에서 확인할 수 있습니다.
+### 기본 설치와 업데이트
 
-댓글, 공감한 사람, 알림, 검색 결과, 친구 목록에서 마지막 항목에 도착하면 아래 방향키를 한 번 더 눌러 다음 항목을 불러올 수 있습니다. 불러오는 동안에도 이전 항목으로 이동하거나 내용을 읽을 수 있습니다. 마지막 항목에 그대로 있으면 첫 번째 새 항목으로 이동하고, 다른 항목으로 옮겼다면 읽던 위치를 유지합니다.
+Windows 64비트 설치 파일 FacebookViewer-1.6.0-Setup-x64.exe 하나로 배포합니다. 설치 후 시작 메뉴나 바탕 화면에서 Facebook Viewer를 실행하세요. 업데이트할 때는 뷰어를 닫고 기존 설치를 제거하지 않은 채 새 설치 파일을 실행하세요.
+
+기본 모드에서는 로그인 정보, 설정과 즐겨찾기를 %LOCALAPPDATA%\FacebookViewer\ViewerData에 저장합니다. 이전 포터블 버전에서 옮기려면 뷰어를 닫고 설치 중 데이터 이전 질문에 ‘예’를 선택하세요. ViewerData가 들어 있는 기존 프로그램 폴더를 지정하면 됩니다. 같은 드라이브에서만 이동하며 기존 데이터를 덮어쓰지 않습니다.
+
+### 포터블 모드 사용 방법
+
+1. 뷰어를 종료한 뒤 파일 탐색기 주소창에 %LOCALAPPDATA%\Programs\FacebookViewer를 입력하고 Enter를 누르세요.
+2. facebook-viewer.exe 옆에 있는 portable.ini를 메모장으로 여세요. 기본값 no를 지우고 yes 한 줄만 적어 저장하세요. 파일 이름이 portable.ini.txt가 되지 않도록 확인하세요.
+3. 뷰어를 다시 실행하세요. 이제 실행 파일 옆 ViewerData에 로그인 정보, 설정, 즐겨찾기와 캐시가 저장됩니다. 진단 로그도 실행 파일 옆에 남습니다.
+4. 기본 모드로 돌아가려면 뷰어를 닫고 portable.ini에 no만 적어 저장하거나 파일을 삭제한 뒤 다시 실행하세요.
+
+두 모드 사이에 로그인 정보와 설정은 자동으로 복사되지 않습니다. 포터블 모드에서 처음 실행할 때는 로그인이 필요할 수 있습니다. 스크랩은 두 모드 모두 문서 폴더의 Facebook Viewer\Scrap에 저장됩니다.
+
+설치형 제거는 포터블 데이터를 지우지 않습니다. 제거를 확인하면 뷰어에서 Facebook 로그아웃을 먼저 시도합니다. 소리 출력이 켜져 있으면 로그아웃 효과음이 납니다.
+로그아웃을 확인하지 못하면 이 PC의 데이터만 지우고 계속할지 묻습니다. 제거하면 설정, 캐시, 즐겨찾기와 진단 로그도 삭제됩니다. 문서 폴더의 스크랩은 보존됩니다. 필요하지 않으면 문서 폴더의 Facebook Viewer\Scrap 폴더를 직접 삭제하세요.
 
 게시물 본문, 댓글 목록, 댓글과 답글 본문에서 Backspace 또는 Esc를 누르면 한 단계 뒤로 돌아갑니다. 글을 쓰거나 검색할 때 Backspace는 글자를 지웁니다.
 작성자 타임라인에서 Backspace를 누르면 이전 화면으로, 내 타임라인에서는 홈으로 돌아갑니다. 홈 목록에서는 아무 동작도 하지 않습니다.
@@ -15,15 +29,13 @@ F3 설정에서 ‘캐시 삭제’ 다음에 있는 언어 목록으로 Tab 키
 Windows default는 실행할 때마다 Windows 표시 언어를 따릅니다. 지원하지 않는 언어는 영어로 표시합니다.
 앱 화면과 F1 도움말의 언어가 변경되며 Facebook 웹 화면과 게시물의 언어는 그대로 유지됩니다.
 
-압축을 풀고 WebView2Loader.dll, ViewerTimeline.dll과 같은 폴더에서 facebook-viewer.exe를 실행한다. Microsoft Edge WebView2 런타임이 필요하다. Meta가 배포하는 공식 앱이 아니다.
+Microsoft Edge WebView2 런타임이 필요하다. Meta가 배포하는 공식 앱이 아니다.
 
 ## 배포 파일과 안내 문서
 
 [GitHub 릴리스 소개문](docs/github-release.md)과 언어 리소스는 저장소에 포함한다. 앱은 빌드할 때 `locales/messages.tsv`의 네 언어와 각 도움말을 실행 파일에 포함한다. 번역을 고칠 때는 키와 `@0`, `@1` 등 인수 번호를 유지한다.
 
-사용자에게는 빌드 후 생성되는 버전 표시 ZIP 하나만 전달한다. 실행한 Portable 폴더에는 로그인 정보와 개인 설정이 남을 수 있다.
-
-압축을 풀면 한 폴더에 실행 파일, WebView2Loader.dll, ViewerTimeline.dll, sounds 폴더와 다음 한국어 문서 네 개가 들어 있다. 영어, 중국어 간체, 일본어 시작 안내와 키보드 도움말은 ZIP의 docs 아래 en, zh-Hans, ja 폴더에 있다.
+GitHub 릴리스에는 Windows 설치 EXE 하나만 첨부한다. ZIP은 로컬 검증용으로만 생성한다. 영어, 중국어 간체, 일본어 시작 안내와 키보드 도움말은 설치 폴더의 docs 아래 en, zh-Hans, ja 폴더에 있다.
 
 1. [시작 안내](docs/start.txt)에서 실행, 로그인, 첫 글 읽기와 개인 파일 관리를 설명한다.
 2. [키보드 도움말](src/help.txt)은 앱에서 F1로 읽는 내용과 같다.
@@ -117,7 +129,7 @@ Q를 누르면 ‘검색’ 편집창이 열린다. 이름으로 찾으려면 �
 
 E로 즐겨찾기를 열고 방향키로 홈이나 작성자를 선택한다. Enter로 타임라인을 열면 전문 보기, 추가 로딩, 수동·자동 스크랩을 그대로 사용할 수 있다. 즐겨찾기 목록에서 Delete를 누르고 ‘예’를 선택하면 등록만 해제된다. 기본값은 ‘아니요’다. Esc 또는 닫기 버튼으로 이전 화면에 돌아간다.
 
-실행 파일 옆 `ViewerData\Favorites`에 로그인 계정별 JSON 파일로 작성자 이름과 프로필 주소를 저장한다. 이 파일은 일반 텍스트이며 종료하거나 로그아웃해도 남는다. 다른 사람에게 전달하지 않는다.
+`%LOCALAPPDATA%\FacebookViewer\ViewerData\Favorites`에 로그인 계정별 JSON 파일로 작성자 이름과 프로필 주소를 저장한다. 이 파일은 일반 텍스트이며 종료하거나 로그아웃해도 남는다. 다른 사람에게 전달하지 않는다.
 
 ## 링크에서 본문 읽기와 저장
 
@@ -161,7 +173,7 @@ F3에서 Tab으로 이동해 ‘자동 스크랩 A, Scrap.txt에 누적 저장�
 
 ## 진단 로그
 
-F3에서 Tab으로 ‘진단 로그 기록’에 이동한 후 Space로 켜거나 끈다. 기본값은 꺼짐이며 선택은 `ViewerData\settings.json`에 저장된다. 켜면 실행 파일 옆 `diagnostic.log`에 UTF-8로 계속 이어 쓴다. 끄면 기록이 중단되며 기존 파일은 남는다. 약 5MB에 도달하면 `diagnostic.previous.log`로 옮기고 새 파일에 기록한다. 직전 파일 한 개만 보관한다.
+F3에서 Tab으로 ‘진단 로그 기록’에 이동한 후 Space로 켜거나 끈다. 기본값은 꺼짐이며 선택은 `ViewerData\settings.json`에 저장된다. 켜면 `%LOCALAPPDATA%\FacebookViewer\diagnostic.log`에 UTF-8로 계속 이어 쓴다. 끄면 기록이 중단되며 기존 파일은 남는다. 약 5MB에 도달하면 `diagnostic.previous.log`로 옮기고 새 파일에 기록한다. 직전 파일 한 개만 보관한다.
 
 각 줄에 로컬 날짜와 시각(밀리초), 프로세스 및 스레드 번호를 표시한다. 로그인과 로그아웃 단계, 타임라인 종류, 게시물 수신 및 추가 개수, 소요 시간, 전문 열기, 스크랩 저장 결과, 설정 변경, 오류를 기록한다. 게시물 본문, 작성자, 링크 주소, 스크랩 파일명, 클립보드 내용, 로그인 정보와 쿠키 값은 기록하지 않는다.
 
@@ -224,14 +236,12 @@ Rust 패닉은 발생 파일과 줄 번호를, WebView2 프로세스 장애는 �
 
 홈, 내 프로필과 작성자 프로필에서 현재 계정으로 볼 수 있는 게시물 읽기를 지원한다. 프로필 링크가 없거나 접근이 제한된 경우 작성자의 글을 불러오지 못할 수 있다. 웹 화면 구성에 따라 본문, 광고, 링크가 누락되거나 잘못 인식될 수 있다. 내 프로필 여부를 확인하지 못하면 다른 화면의 글을 대신 표시하지 않는다. F6으로 확인한다. 새로 고쳐 이전 글이 사라지면 첫 글로 이동한다. F6이나 O로 연 Facebook 웹 화면을 닫으면 현재 계정을 다시 확인한다. 계정이 달라졌거나 확인할 수 없으면 이전 목록을 지우고 홈을 다시 불러온다. 이때 작성 중이던 댓글은 복사할 수 있는 읽기 전용 창에 표시한다.
 
-## 포터블 데이터
+## 설치와 데이터
 
-쓰기 가능한 폴더에 압축을 푼다. 실행 파일 옆 `ViewerData\Browser`에 WebView2 프로필과 로그인 세션을 저장한다. 앱 종료와 로그아웃은 별개다.
+설치 경로는 `%LOCALAPPDATA%\Programs\FacebookViewer`이며 관리자 권한이 필요 없다. 설치형의 ViewerData는 `%LOCALAPPDATA%\FacebookViewer\ViewerData`를 뜻한다. 로그인 세션은 Browser, 설정은 settings.json, 즐겨찾기는 Favorites에 저장한다. ViewerData 및 진단 로그를 공유하지 않는다.
 
-읽기 방식, 소리 출력, 음성 안내, 자동 스크랩 A와 S, 진단 로그 설정은 `ViewerData\settings.json`에 저장한다. 기존 폴더에서 업데이트하면 첫 실행 때 이전 값을 읽고 저장한 뒤 기존 설정 파일만 `ViewerData\LegacySettings`로 옮긴다. 통합 파일이 이미 있으면 그 값을 우선한다. 다른 PC에 설정만 옮기려면 앱을 종료하고 settings.json만 복사한다. 새 폴더에서는 다시 로그인한다.
-
-업데이트할 때는 앱을 종료한 뒤 실행 파일과 DLL, 설명서를 교체한다. sounds 폴더가 없으면 함께 복사한다. 직접 교체한 소리를 유지하려면 기존 WAV 파일을 덮어쓰지 않는다. 다른 PC나 Windows 계정에서는 다시 로그인해야 할 수 있다. ViewerData에는 개인 세션과 캐시가 있으므로 다른 사람에게 전달하지 않는다. 공유할 때는 배포 ZIP을 사용한다. 기본 브라우저에서 연 외부 링크의 방문 기록은 해당 브라우저가 관리한다.
+포터블 버전에서 이전할 때는 ViewerData 자체가 아닌 그 상위 폴더를 선택한다. 이전 드라이브가 다르면 앱을 닫고 포터블 폴더 전체를 Windows 사용자 프로필과 같은 드라이브로 옮긴 뒤 진행한다. 이전 후에는 시작 메뉴에서 실행한다. Facebook에서 세션을 만료하면 다시 로그인해야 한다.
 
 ## 빌드와 검증
 
-Windows x64, Rust stable GNU, MinGW, .NET Framework 4의 64비트 C# 컴파일러와 WPF, WebView2 런타임 환경에서 .\build.ps1 을 실행한다. 형식 검사와 Clippy를 거쳐 `target\FacebookViewer-1.4.0-win-x64.zip`을 만들고 SHA-256 값을 출력한다. 버전은 Cargo.toml에서 읽는다. 기존 경로 `target\FacebookViewer.zip`에도 같은 파일을 복사한다. 기능 검증은 로그인된 실제 Facebook 타임라인에서 진행한다.
+Windows x64, Rust stable GNU, MinGW, .NET Framework 4의 64비트 C# 컴파일러와 WPF, WebView2 런타임, NSIS 3 환경에서 `.\build.ps1`을 실행한다. 형식 검사와 Clippy를 거쳐 `target\FacebookViewer-1.6.0-Setup-x64.exe`와 `target\FacebookViewer-1.6.0-win-x64.zip`을 만들고 SHA-256 값을 출력한다. 기존 경로 `target\FacebookViewer.zip`에도 같은 ZIP을 복사한다. 기능 검증은 로그인된 실제 Facebook 타임라인에서 진행한다.

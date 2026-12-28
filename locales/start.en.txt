@@ -1,12 +1,15 @@
 Facebook Viewer for Windows x64
 An unofficial keyboard and screen reader client. Microsoft Edge WebView2 Runtime is required.
-Extract the whole ZIP to a writable folder. Keep both DLLs and the sounds folder beside facebook-viewer.exe.
+Run the setup EXE, then open Facebook Viewer from Start. To move an existing session, close the portable viewer and select the folder containing ViewerData on the same drive during setup.
+%LOCALAPPDATA%\FacebookViewer\ViewerData
+For portable mode, close the viewer and save a single line containing yes in portable.ini beside facebook-viewer.exe. Restart to use ViewerData and logs beside the executable. Use no or remove portable.ini to return to the installed profile. Profiles are not copied automatically.
+Install updates without uninstalling. Uninstall tries to sign out of Facebook first. If verification fails, you can cancel or remove local data only. Saved articles remain in Documents under Facebook Viewer\Scrap. Delete that folder manually if no longer needed.
 Run facebook-viewer.exe. Sign in on Facebook and close the web window when done.
 Use the arrow keys to browse. Enter opens a post and Backspace or Esc returns to the list. Press F1 for keyboard help.
 Backspace returns from an author’s timeline to the previous screen and from My timeline to Home. It does nothing on the Home list.
 Backspace closes the links list and returns to the post or comment. From an article opened with D it returns to links. From an article opened with the period key it returns to the post.
 
-Language in version 1.4.0
+Language in version 1.6.0
 From the timeline press F3, then Tab past Clear cache. Select a language with the arrow keys. Restart the viewer.
 Windows default follows your Windows display language at startup. Options are Korean, English, Simplified Chinese and Japanese. Other languages fall back to English.
 This setting applies to the viewer and F1 help. Facebook pages and posts keep their own language.

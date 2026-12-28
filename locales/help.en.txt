@@ -52,4 +52,4 @@ Press Space to toggle a checkbox. Enter closes settings from a checkbox or the l
 Sounds and spoken announcements are independent. Auto-save A and S save loaded posts by profile.
 Choose Language after Clear cache. Windows default follows Windows display language. Restart to apply.
 Clearing cache keeps you logged in. To sign out, choose Log out of Facebook and confirm.
-Never share ViewerData, saved posts or diagnostic logs. Distribute only the original ZIP.
+Never share ViewerData, saved posts or diagnostic logs. Share only the installer.

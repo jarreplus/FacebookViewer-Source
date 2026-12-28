@@ -458,3 +458,8 @@ group_label	그룹	Group	群组	グループ
 friend_label	친구	Friend	好友	友達
 all_reactions	전체 공감	All reactions	所有回应	すべてのリアクション
 reacted_label	공감 중	Reacted	已回应	リアクション済み
+viewer_running	뷰어가 실행 중입니다. 먼저 종료하세요.	The viewer is running. Close it first.	请先关闭正在运行的查看器。	先にビューアーを終了してください。
+migration_failed	이전 뷰어를 닫고 ViewerData가 있는 기존 프로그램 폴더를 선택하세요. 같은 드라이브에서만 이동하며 기존 데이터를 덮어쓰지 않습니다.	Close the old viewer and select its folder containing ViewerData. Move within the same drive only. Existing data is never overwritten.	请关闭旧版并选择含 ViewerData 的程序文件夹。仅支持同一驱动器内移动，不会覆盖已有数据。	旧版を終了し、ViewerData があるアプリのフォルダーを選んでください。同じドライブ内でのみ移動でき、既存データは上書きしません。
+remove_confirm	이 뷰어에서 Facebook 로그아웃을 시도하고 로그인 정보, 설정, 즐겨찾기, 캐시와 진단 로그를 삭제한 뒤 프로그램을 제거할까요? 문서 폴더의 스크랩은 유지됩니다.	Try to sign out of Facebook in this viewer, delete local sessions, settings, favorites, caches and logs, then uninstall? Saved articles in Documents will be kept.	尝试退出此查看器中的 Facebook，删除本地会话、设置、收藏夹、缓存和日志后卸载吗？保留文档中的摘录。	このビューアーで Facebook からのログアウトを試み、ログイン情報、設定、お気に入り、キャッシュ、ログを削除してアンインストールしますか？ドキュメントの保存記事は残ります。
+remove_offline	Facebook 로그아웃을 확인하지 못했습니다. 서버에 세션이 남을 수 있습니다. 이 PC의 뷰어 데이터만 삭제하고 제거할까요? 아니요를 누르면 제거를 중단합니다.	Facebook sign-out could not be confirmed. The server session may remain active. Delete local viewer data and uninstall anyway? No cancels removal.	无法确认已退出 Facebook。服务器会话可能仍有效。仍要删除本机查看器数据并卸载吗？选择否可取消。	Facebook のログアウトを確認できません。サーバーにセッションが残る可能性があります。ローカルデータを削除してアンインストールしますか？「いいえ」で中止します。
+unsafe_data_path	데이터 폴더가 연결된 경로입니다. 원본을 보호하기 위해 중단했습니다.	The data folder is a link. Stopped to protect its target.	数据文件夹是链接。为保护目标，操作已停止。	データフォルダーがリンクのため、リンク先を保護するために中止しました。

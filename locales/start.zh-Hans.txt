@@ -1,12 +1,15 @@
 适用于 Windows x64 的 Facebook Viewer
 非官方客户端，支持键盘和屏幕阅读器。需要 Microsoft Edge WebView2 运行时。
-请将整个 ZIP 解压到可写入的文件夹中。两个 DLL 和 sounds 文件夹须与 facebook-viewer.exe 放在一起。
+运行安装程序，然后从开始菜单打开 Facebook Viewer。如需迁移登录信息，请先关闭便携版，再选择同一驱动器上包含 ViewerData 的程序文件夹。
+%LOCALAPPDATA%\FacebookViewer\ViewerData
+要使用便携模式，请关闭程序，在 facebook-viewer.exe 旁创建 portable.ini，仅写入一行 yes 后重新启动。ViewerData 和日志将保存在程序旁。改为 no 或删除该文件可恢复默认路径。数据不会自动迁移。
+请直接安装更新，无需先卸载。卸载时会先尝试退出 Facebook。无法确认时可取消或仅删除本机数据。文档中的 Facebook Viewer\Scrap 将保留。如不需要，请手动删除该文件夹。
 运行 facebook-viewer.exe。在 Facebook 网页上登录后关闭网页窗口。
 使用方向键浏览。按 Enter 打开帖子，按 Backspace 或 Esc 返回列表，按 F1 查看快捷键。
 在作者时间线上按 Backspace 返回上一屏，在我的时间线上按此键返回首页。在首页列表中按此键无操作。
 在链接列表中按 Backspace 返回原帖或评论。阅读文章时，按 Backspace 可从 D 打开的文章返回链接列表，从句号键打开的文章返回原帖。
 
-1.4.0 版的语言设置
+1.6.0 版的语言设置
 在时间线上按 F3，用 Tab 移到清除缓存之后的语言选项。用方向键选择语言，然后重启应用。
 Windows default 在启动时跟随 Windows 显示语言。支持韩语、英语、简体中文和日语，其他语言使用英语。
 此设置适用于应用界面和 F1 帮助。Facebook 网页和帖子保留原有语言。

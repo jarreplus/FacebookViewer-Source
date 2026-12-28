@@ -39,6 +39,10 @@ impl Sounds {
 
     pub fn finish(self) {
         self.play("exit.wav");
+        self.drain();
+    }
+
+    pub fn drain(self) {
         // Keep the session alive until the worker has played the final sound.
         drop(self.queue);
         let _ = self.worker.join();
