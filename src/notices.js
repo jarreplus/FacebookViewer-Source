@@ -2,8 +2,9 @@
   const page = 'https://www.facebook.com/notifications/';
   if (location.origin !== 'https://www.facebook.com' || !/^\/notifications\/?$/.test(location.pathname)) return {};
   // Only follow Facebook page links. Never click inline actions such as Accept.
+  const memoriesPage = u => /^\/(?:onthisday|memories)\/?$/i.test(u.pathname);
   const safe = u => u.origin === location.origin && !u.username && !u.password &&
-    /^\/(?:[\w.]+\/posts\/[\w.]+|story\.php|permalink\.php|photo(?:\.php)?|watch|reel|videos|groups|events|friends|profile\.php|marketplace|pages|gaming|memories|notifications|stories|[\w.]+\/videos)(?:\/|$)/i.test(u.pathname) &&
+    (memoriesPage(u) || /^\/(?:[\w.]+\/posts\/[\w.]+|story\.php|permalink\.php|photo(?:\.php)?|watch|reel|videos|groups|events|friends|profile\.php|marketplace|pages|gaming|memories|notifications|stories|[\w.]+\/videos)(?:\/|$)/i.test(u.pathname)) &&
     !/(?:^|[/?&])(?:action|logout|login|accept|decline|confirm|delete|join|leave|unsubscribe|redirect|next|cancel|remove)(?:[/?=&.]|$)/i.test(decodeURIComponent(u.pathname+u.search));
   const items = [...document.querySelectorAll('[role=list] [role=listitem]')].filter(n=>n.getClientRects().length);
   const rows = [], seen = new Set();
@@ -26,6 +27,7 @@
     let url=page;
     try { if (safe(u)) url=u.href; } catch {}
     const path=u.pathname.replace(/\/$/,'');
+    const memories = url !== page && memoriesPage(u);
     const story=/^\/(?:[\w.]+|groups\/[\w.]+)\/(?:posts|permalink)\/[\w.]+$/.test(path) ||
       (/^\/(?:permalink|story)\.php$/.test(path) && params.has('story_fbid') && params.has('id'));
     let post='',parent='',target='';
@@ -40,7 +42,7 @@
         if(!parent) post='';
       }
     }
-    rows.push({id,text,time,unread:unread?true:read||stamp&&link.hasAttribute('aria-labelledby')?false:null,url,post,target,parent});
+    rows.push({id,text,time,unread:unread?true:read||stamp&&link.hasAttribute('aria-labelledby')?false:null,url,post,target,parent,memories});
   }
   const scope = document.querySelector('[role=main],main') || document.body;
   const probe = items.length ? scrollMore(items.at(-1), scope, !!scroll, 'document') : undefined;

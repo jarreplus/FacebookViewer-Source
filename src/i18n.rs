@@ -140,7 +140,7 @@ pub fn reaction(s: &str) -> &str {
 
 pub fn script(source: &str) -> String {
     let locale = ["ko", "en", "zh-Hans", "ja"][index()];
-    let labels = serde_json::json!({"locale":locale,"photo":photo_label(),"video":video_label(),"missing":text_unavailable(),"unknown":unknown_author(),"attachment":attachment_hint(),"page":page_label(),"group":group_label(),"friend":friend_label(),"all":all_reactions()});
+    let labels = serde_json::json!({"locale":locale,"memory":memories(),"photo":photo_label(),"video":video_label(),"missing":text_unavailable(),"unknown":unknown_author(),"attachment":attachment_hint(),"page":page_label(),"group":group_label(),"friend":friend_label(),"all":all_reactions()});
     if source.contains("viewerReactions") {
         format!(
             "((viewerLabels,viewerReactions)=>({source}))({labels},{})",

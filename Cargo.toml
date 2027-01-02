@@ -1,6 +1,6 @@
 [package]
 name = "facebook-viewer"
-version = "1.18.0"
+version = "1.18.2"
 edition = "2021"
 
 [dependencies]

@@ -138,6 +138,16 @@ impl App {
         }
         true
     }
+    pub(super) unsafe fn open_memories(&mut self) {
+        if self.author_url() == MEMORIES {
+            self.begin_timeline(false, Some(tr!(memories)));
+        } else {
+            self.visit_author(Favorite {
+                name: tr!(memories).into(),
+                url: MEMORIES.into(),
+            });
+        }
+    }
     pub(super) unsafe fn open_author(&mut self) {
         let Some(post) = self.posts.get(self.ui.selected()) else {
             return;

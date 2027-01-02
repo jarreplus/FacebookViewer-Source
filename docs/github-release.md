@@ -1,10 +1,18 @@
-# Facebook Viewer 1.18.0 · Windows x64
+# Facebook Viewer 1.18.2 · Windows x64
 
-[Windows 64비트 설치 파일 다운로드 · Download installer](https://github.com/jarreplus/FacebookViewer/releases/download/v1.18.0/FacebookViewer-1.18.0-Setup-x64.exe) · [Source v1.18.0](https://github.com/jarreplus/FacebookViewer-Source/tree/v1.18.0)
+[Windows 64비트 설치 파일 다운로드 · Download installer](https://github.com/jarreplus/FacebookViewer/releases/download/v1.18.2/FacebookViewer-1.18.2-Setup-x64.exe) · [Source v1.18.2](https://github.com/jarreplus/FacebookViewer-Source/tree/v1.18.2)
 
 ## 한국어
 
-### 주요 변경 사항 · 1.18.0
+### 주요 변경 사항 · 1.18.2
+
+‘과거의 오늘’ 알림에서 Enter를 누르면 Y와 같은 추억 목록이 열립니다. Esc나 Backspace로 선택했던 알림에 돌아갑니다.
+
+### 1.18.1
+
+공유한 추억에서 덧붙인 글만 표시되던 문제를 수정했습니다. 공유 글 아래에 과거의 오늘 표시와 당시 게시물 본문을 이어서 읽을 수 있습니다.
+
+### 1.18.0
 
 기존 설치를 업데이트하고 마침을 누르면 Windows 메모장에서 04 릴리스 노트.txt가 자동으로 열립니다. 처음 설치하거나 무인 설치할 때는 열리지 않습니다.
 
@@ -139,7 +147,7 @@ F3을 누른 뒤 소리 출력 항목에서 Tab을 한 번 누르면 ‘소리 �
 
 ### 기본 설치와 업데이트
 
-Windows 64비트 설치 파일 FacebookViewer-1.18.0-Setup-x64.exe 하나로 배포합니다. 설치 후 시작 메뉴나 바탕 화면에서 Facebook Viewer를 실행하세요. 업데이트할 때는 뷰어를 닫고 기존 설치를 제거하지 않은 채 새 설치 파일을 실행하세요.
+Windows 64비트 설치 파일 FacebookViewer-1.18.2-Setup-x64.exe 하나로 배포합니다. 설치 후 시작 메뉴나 바탕 화면에서 Facebook Viewer를 실행하세요. 업데이트할 때는 뷰어를 닫고 기존 설치를 제거하지 않은 채 새 설치 파일을 실행하세요.
 
 기본 모드에서는 로그인 정보, 설정과 즐겨찾기를 %LOCALAPPDATA%\FacebookViewer\ViewerData에 저장합니다. 이전 포터블 버전에서 옮기려면 뷰어를 닫고 설치 중 데이터 이전 질문에 ‘예’를 선택하세요. ViewerData가 들어 있는 기존 프로그램 폴더를 지정하면 됩니다. 같은 드라이브에서만 이동하며 기존 데이터를 덮어쓰지 않습니다.
 
@@ -157,7 +165,15 @@ Windows 64비트 설치 파일 FacebookViewer-1.18.0-Setup-x64.exe 하나로 배
 
 ## English
 
-### What’s new · 1.18.0
+### What’s new · 1.18.2
+
+Press Enter on a Memories notification to open the same list as Y. Esc or Backspace returns to that notification.
+
+### 1.18.1
+
+Shared memories now include the original post after the sharing note when Facebook provides the text.
+
+### 1.18.0
 
 After updating an existing installation, select Finish to open the release notes in Windows Notepad. New and silent installations skip this step.
 
@@ -234,7 +250,15 @@ Install updates without uninstalling. Uninstall tries to sign out of Facebook fi
 
 ## 简体中文
 
-### 更新内容 · 1.18.0
+### 更新内容 · 1.18.2
+
+在“那年今日”通知上按回车可打开与 Y 键相同的回忆列表。按 Esc 或退格键返回原通知。
+
+### 1.18.1
+
+修复了分享回忆时只显示附言的问题。现在可以在附言后阅读 Facebook 提供的原帖正文。
+
+### 1.18.0
 
 更新现有版本后，选择“完成”即可在 Windows 记事本中自动打开发行说明。首次安装和静默安装时不会打开。
 
@@ -310,7 +334,15 @@ Ctrl+Shift+S 打开收藏列表。两个列表都可用 Ctrl+F 搜索，用 Tab 
 
 ## 日本語
 
-### 主な変更点 · 1.18.0
+### 主な変更点 · 1.18.2
+
+「過去のこの日」のお知らせで Enter を押すと、Y と同じ思い出の一覧が開きます。Esc または Backspace で元のお知らせに戻ります。
+
+### 1.18.1
+
+思い出をシェアした際に添えた文章しか表示されない問題を修正しました。Facebook で確認できる元の投稿本文も続けて読めます。
+
+### 1.18.0
 
 既存のインストールを更新して「完了」を押すと、Windows のメモ帳でリリースノートが開きます。初回インストールとサイレントインストールでは開きません。
 

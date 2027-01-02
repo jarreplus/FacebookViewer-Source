@@ -1,12 +1,12 @@
-# Facebook Viewer 1.18.0 — Windows 64비트 설치형 및 포터블 모드
+# Facebook Viewer 1.18.2 — Windows 64비트 설치형 및 포터블 모드
 
-[1.18.0 다운로드 및 변경 사항](https://github.com/jarreplus/FacebookViewer/releases/tag/v1.18.0) · [버전별 릴리스 노트](docs/release-notes.txt)
+[1.18.2 다운로드 및 변경 사항](https://github.com/jarreplus/FacebookViewer/releases/tag/v1.18.2) · [버전별 릴리스 노트](docs/release-notes.txt)
 
 Keyboard and screen reader access to Facebook for Windows. [English](locales/start.en.txt) · [简体中文](locales/start.zh-Hans.txt) · [日本語](locales/start.ja.txt) · [한국어](docs/start.txt)
 
 ### 기본 설치와 업데이트
 
-Windows 64비트 설치 파일 FacebookViewer-1.18.0-Setup-x64.exe 하나로 배포합니다. 설치 후 시작 메뉴나 바탕 화면에서 Facebook Viewer를 실행하세요. 업데이트할 때는 뷰어를 닫고 기존 설치를 제거하지 않은 채 새 설치 파일을 실행하세요. 기존 설치를 업데이트하고 마침을 누르면 Windows 메모장에서 04 릴리스 노트.txt가 자동으로 열립니다. 처음 설치하거나 무인 설치할 때는 열리지 않습니다.
+Windows 64비트 설치 파일 FacebookViewer-1.18.2-Setup-x64.exe 하나로 배포합니다. 설치 후 시작 메뉴나 바탕 화면에서 Facebook Viewer를 실행하세요. 업데이트할 때는 뷰어를 닫고 기존 설치를 제거하지 않은 채 새 설치 파일을 실행하세요. 기존 설치를 업데이트하고 마침을 누르면 Windows 메모장에서 04 릴리스 노트.txt가 자동으로 열립니다. 처음 설치하거나 무인 설치할 때는 열리지 않습니다.
 
 기본 모드에서는 로그인 정보, 설정과 즐겨찾기를 %LOCALAPPDATA%\FacebookViewer\ViewerData에 저장합니다. 이전 포터블 버전에서 옮기려면 뷰어를 닫고 설치 중 데이터 이전 질문에 ‘예’를 선택하세요. ViewerData가 들어 있는 기존 프로그램 폴더를 지정하면 됩니다. 같은 드라이브에서만 이동하며 기존 데이터를 덮어쓰지 않습니다.
 
@@ -72,6 +72,7 @@ GitHub 릴리스에는 Windows 설치 EXE 하나만 첨부한다. ZIP은 로컬 
 홈 목록에서 Tab, 아래 방향키 두 번, Tab을 눌러 알림 목록으로 이동합니다.
 읽음 상태, 알림 내용, 시각, 연결할 화면 순으로 읽습니다.
 Enter로 게시물 전문이나 해당 댓글 또는 답글을 엽니다. 대상이 불분명하거나 복잡한 경우 Facebook 웹 화면이 열립니다.
+‘과거의 오늘’ 알림에서 Enter를 누르면 Y와 같은 추억 목록이 열립니다. Esc나 Backspace로 선택했던 알림에 돌아갑니다.
 O는 선택한 알림을 웹에서 엽니다. F6은 Facebook 알림 페이지를 엽니다.
 Backspace 또는 Esc로 전문이나 댓글 목록을 닫습니다. 웹 화면은 Alt+F4로 닫으면 같은 알림으로 돌아옵니다.
 F4는 현재 위치와 불러온 알림 중 읽지 않은 개수를 알려 줍니다. F5로 목록과 읽음 상태를 새로 고칩니다.
@@ -295,7 +296,7 @@ F3에서 음성 안내 다음에 새 알림 확인 주기, 시작 종소리, 새
 | 댓글 목록에서 Ctrl+F, F3, Shift+F3 | 댓글 검색, 다음 결과, 이전 결과 |
 | 댓글 목록에서 Ctrl+S | 불러온 댓글 정렬 |
 | 댓글 입력창에서 Ctrl+Enter | 댓글 또는 답글 전송, 수정 중에는 변경 저장 |
-| 알림 목록에서 Enter | 대상 게시물, 해당 댓글이나 답글, 또는 Facebook 웹 화면 열기 |
+| 알림 목록에서 Enter | 과거의 오늘 목록, 대상 게시물, 해당 댓글이나 답글, 또는 Facebook 웹 화면 열기 |
 | 댓글 목록에서 B | 선택한 댓글에 답글 작성 |
 | F1 | 도움말 |
 | 타임라인 목록에서 F2 | 전문과 본문 90자 미리보기 전환 |
@@ -333,4 +334,4 @@ F3에서 음성 안내 다음에 새 알림 확인 주기, 시작 종소리, 새
 
 ## 빌드와 검증
 
-Windows x64, Rust stable GNU, MinGW, .NET Framework 4의 64비트 C# 컴파일러와 WPF, WebView2 런타임, NSIS 3 환경에서 `.\build.ps1`을 실행한다. 형식 검사와 Clippy를 거쳐 `target\FacebookViewer-1.18.0-Setup-x64.exe`와 `target\FacebookViewer-1.18.0-win-x64.zip`을 만들고 SHA-256 값을 출력한다. 기존 경로 `target\FacebookViewer.zip`에도 같은 ZIP을 복사한다. 기능 검증은 로그인된 실제 Facebook 타임라인에서 진행한다.
+Windows x64, Rust stable GNU, MinGW, .NET Framework 4의 64비트 C# 컴파일러와 WPF, WebView2 런타임, NSIS 3 환경에서 `.\build.ps1`을 실행한다. 형식 검사와 Clippy를 거쳐 `target\FacebookViewer-1.18.2-Setup-x64.exe`와 `target\FacebookViewer-1.18.2-win-x64.zip`을 만들고 SHA-256 값을 출력한다. 기존 경로 `target\FacebookViewer.zip`에도 같은 ZIP을 복사한다. 기능 검증은 로그인된 실제 Facebook 타임라인에서 진행한다.

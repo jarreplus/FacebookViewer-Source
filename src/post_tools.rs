@@ -319,14 +319,7 @@ impl App {
                 return;
             }
             15 => {
-                if self.author_url() == MEMORIES {
-                    self.begin_timeline(false, Some(tr!(memories)));
-                } else {
-                    self.visit_author(Favorite {
-                        name: tr!(memories).into(),
-                        url: MEMORIES.into(),
-                    });
-                }
+                self.open_memories();
                 return;
             }
             8 | 14 => {

@@ -9,6 +9,7 @@ struct Notice {
     text: String,
     time: String,
     unread: Option<bool>,
+    memories: bool,
     url: String,
     post: String,
     target: String,
@@ -16,7 +17,9 @@ struct Notice {
 }
 impl Notice {
     fn kind(&self) -> &'static str {
-        if self.url == PAGE {
+        if self.memories {
+            tr!(memories)
+        } else if self.url == PAGE {
             tr!(notifications_page)
         } else if self.post.is_empty() {
             tr!(web)
@@ -312,7 +315,9 @@ impl App {
                     return true;
                 };
                 trace!("알림 열기 유형={}", row.kind());
-                if row.post.is_empty() {
+                if row.memories {
+                    self.open_memories();
+                } else if row.post.is_empty() {
                     self.open_notice_web(false);
                 } else if let Ok(web) = Web::facebook(self.ui.discussion.browser, &self.settings) {
                     if web.navigate(false, &row.url).is_ok() {

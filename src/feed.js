@@ -10,6 +10,64 @@
   if (/^\/(login|checkpoint|two_step_verification|recover|auth_platform)/.test(location.pathname))
     return result('browser');
   const message = '[data-ad-preview="message"],[data-ad-comet-preview="message"],[data-ad-rendering-role="story_message"]';
+  // A reshared memory has its own date and message below the sharing note.
+  // Keep the outer post identity for comments, editing and reactions.
+  function sharedMemory(card) {
+    // The permalink fallback may be a page containing other stories.
+    // Never pair its first post with a memory from the suggested feed.
+    if (card.matches('main,[role=main]')) return null;
+    const eligible = n => n.getClientRects().length && !n.closest(
+      'form,[aria-hidden=true],[role=article][aria-label*="댓글"],[role=article][aria-label*="comment" i],[role=article][aria-label*="评论"],[role=article][aria-label*="コメント"]');
+    const marker = all(card,'a[href*="/onthisday"],a[href*="/memories"]').find(a =>
+      a.origin === location.origin && /^\/(?:onthisday|memories)\/?$/.test(a.pathname) &&
+      !a.closest(message) && eligible(a));
+    if (!marker) return null;
+    const after = (a,b) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    const stamp = all(card,'a[href]').find(a => {
+      if (!after(marker,a) || !eligible(a) || a.origin !== location.origin) return false;
+      const params = new URLSearchParams(a.search);
+      return !params.has('comment_id') && (params.has('story_fbid') || params.has('fbid') ||
+        /\/(?:posts|permalink|videos)\//.test(a.pathname));
+    });
+    if (!stamp) return null;
+    const date = stamp.getAttribute('aria-label') || text(stamp);
+    const year = Number(date.match(/(?:^|[^0-9])(20[0-9]{2})(?![0-9])/)?.[1]);
+    const age = new Date().getFullYear() - year;
+    const ago = year >= 2004 && age > 0 ? new Intl.RelativeTimeFormat(viewerLabels.locale).format(-age,'year') : '';
+    const label = [viewerLabels.memory,ago,date].filter(Boolean).join(', ');
+    const inner = all(card,message).find(n => after(stamp,n) && eligible(n));
+    return {marker,stamp,inner,label};
+  }
+  function readMessage(node,owner,expand) {
+    if (!node) return {content:'',partial:false};
+    const controls = all(node,'[role=button],button').filter(b => b.getClientRects().length && !b.closest('a'));
+    const more = controls.find(b=>/^(더 보기|查看更多|展开|もっと見る|さらに表示|see more)$/i.test(text(b)));
+    let content = text(node);
+    const state = owner.dataset;
+    if (more && expand && (!state.viewerAttempt || (retry && !state.viewerRetried))) {
+      if (retry) state.viewerRetried = '1';
+      state.viewerAttempt = String(content.length);
+      more.click();
+      return {waiting:true};
+    }
+    const partial = !!more || content.length <= Number(state.viewerAttempt || -1);
+    for (const button of controls) {
+      const label = text(button);
+      if (/^(적게 보기|더 보기|收起|表示を減らす|一部を表示|see less|查看更多|展开|もっと見る|さらに表示|see more)$/i.test(label) && content.endsWith(label))
+        content = content.slice(0,-label.length).trimEnd();
+    }
+    return {content,partial};
+  }
+  function readStory(card,body,owner,expand) {
+    const memory = sharedMemory(card);
+    const intro = memory && body && (memory.marker.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING) ? null : body;
+    const note = readMessage(intro,owner,expand);
+    if (note.waiting || !memory) return note;
+    const embedded = readMessage(memory.inner,memory.stamp,expand);
+    if (embedded.waiting) return embedded;
+    return {content:[note.content,memory.label,embedded.content].filter(Boolean).join('\n\n'),
+      partial:note.partial || embedded.partial, embedded:memory.inner};
+  }
   if (original) {
     const url = new URL(original.url);
     const current = new URL(location.href);
@@ -38,23 +96,11 @@
     }
     if (!headers.some(byAuthor))
       return result('wait');
-    const more = all(body,'[role=button],button').find(b => /^(더 보기|查看更多|展开|もっと見る|さらに表示|see more)$/i.test(text(b)) && visible(b) && !b.closest('a'));
-    if (more) {
-      if (!body.dataset.viewerAttempt) {
-        body.dataset.viewerAttempt = String(text(body).length);
-        more.click();
-      }
-      return result('wait');
-    }
-    let content = text(body);
-    if (!content || content.length <= Number(body.dataset.viewerAttempt || 0)) return result('wait');
-    for (const b of all(body,'[role=button],button')) {
-      if (/^(적게 보기|收起|表示を減らす|一部を表示|see less)$/i.test(text(b)) && content.endsWith(text(b)))
-        content = content.slice(0,-text(b).length).trimEnd();
-    }
-    if (!content) return result('wait');
+    const scope = body.closest('[aria-posinset],[role=article]');
+    const story = readStory(scope && root.contains(scope) ? scope : root,body,body,true);
+    if (story.waiting || story.partial || !story.content) return waiting('expand');
     return result('ok',[{card:original.card, author:original.author, author_url:original.authorUrl,
-      time:'', body:content, url:original.url, partial:false, links:postLinks(body,body,url)}]);
+      time:'', body:story.content, url:original.url, partial:false, links:postLinks(body,body,url,story.embedded)}]);
   }
   const home = ['/', '/home.php'].includes(location.pathname);
   const group = target?.startsWith(location.origin + '/groups/');
@@ -157,7 +203,7 @@
     }
     return lines.join('\n');
   }
-  function postLinks(card, body, permalink) {
+  function postLinks(card, body, permalink, embedded) {
     const unique = new Map();
     function add(raw, label, inBody) {
       try {
@@ -175,8 +221,8 @@
       } catch { /* Ignore broken links without dropping the post. */ }
     }
     // Visit plain text and anchors in reading order. Exclude author and comment controls.
-    if (body) {
-      const walker=document.createTreeWalker(body,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
+    for (const region of new Set([body,embedded].filter(Boolean))) {
+      const walker=document.createTreeWalker(region,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
       while (walker.nextNode()) {
         const n=walker.currentNode;
         if (n.nodeType===1 && n.matches('a[href]') && n.getClientRects().length && !n.getAttribute('href').startsWith('#'))
@@ -246,31 +292,12 @@
       if (year >= 2004 && age > 0 && !/년 전|years? ago|年前/i.test(time))
         time = relative.format(-age,'year') + ', ' + time;
     }
-    let partial = false;
-    if (body) {
-      const more = all(body,'[role=button],button').find(b =>
-        /^(더 보기|查看更多|展开|もっと見る|さらに表示|see more)$/i.test(text(b)) && !b.closest('a') && b.getClientRects().length);
-      if (more && !preview && (!card.dataset.viewerAttempt || (retry && !card.dataset.viewerRetried))) {
-        if (retry) card.dataset.viewerRetried = '1';
-        card.dataset.viewerAttempt = String(text(body).length);
-        more.click();
-        expanding = true;
-        continue;
-      }
-      partial = !!more || (card.dataset.viewerAttempt && text(body).length <= Number(card.dataset.viewerAttempt)) || false;
-    }
+    const story = readStory(card,body,card,!preview);
+    if (story.waiting) { expanding=true; continue; }
+    let {content,partial} = story;
     const photos = all(card,'img[alt]').filter(i => i.width >= 120 && !i.closest('h2,h3,h4,[role=button]'));
-    // Keep matching words in the post itself. Only strip an actual trailing control.
-    let content = text(body);
-    if (body) {
-      for (const button of all(body, '[role=button],button')) {
-        const label = text(button);
-        if (/^(적게 보기|더 보기|收起|表示を減らす|一部を表示|see less|查看更多|展开|もっと見る|さらに表示|see more)$/i.test(label) && content.endsWith(label))
-          content = content.slice(0, -label.length).trimEnd();
-      }
-    }
-    if (!body && permalink && title === heading) content = activityText(card,heading,author);
-    const destinations = postLinks(card,body,permalink);
+    if (!content && !body && permalink && title === heading) content = activityText(card,heading,author);
+    const destinations = postLinks(card,body,permalink,story.embedded);
     const parts = [content, ...new Set(photos.map(i=>i.alt.trim() || viewerLabels.photo))];
     if (!parts.some(Boolean) && destinations.length) parts.push(destinations[0].title);
     if (!parts.some(Boolean) && one(card,'video')) parts.push(viewerLabels.video);

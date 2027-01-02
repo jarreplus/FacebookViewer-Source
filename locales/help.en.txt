@@ -37,6 +37,7 @@ Backspace closes the links list and returns to the post or comment. From an arti
 
 2. Notifications and web pages
 Enter opens the post, comment or reply. Other targets open in Facebook on the web.
+Press Enter on a Memories notification to open the same list as Y. Esc or Backspace returns to that notification.
 O opens the selected item online. F6 opens the web view or the notifications page.
 F4 reports loaded and unread counts. F5 reloads. Opening an item can mark it read.
 Alt+F4 closes a web window. In the main window it exits the app.
